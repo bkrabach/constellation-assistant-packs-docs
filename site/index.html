@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Set up your own always-on personal assistant on macOS, Windows (WSL2), or Linux — point your AI agent at this page and chat with your assistant from any device over Slack.">
-  <title>Constellation Assistant Packs · Your own personal assistant</title>
+  <meta name="description" content="Set up your own always-on personal assistant with Amplifier Constellation and Vigil — point your AI agent at the repo and chat from any device over Slack.">
+  <title>Amplifier Constellation Assistant Packs · Your own personal assistant</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -15,13 +15,13 @@
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M12 1.5C12.9 6.9 15.2 9.2 22.5 12 15.2 14.8 12.9 17.1 12 22.5 11.1 17.1 8.8 14.8 1.5 12 8.8 9.2 11.1 6.9 12 1.5Z" fill="#a63c17"/>
       </svg>
-      Assistant Packs
+      Amplifier Constellation Packs
     </a>
     <nav aria-label="Page">
-      <a href="#get-started">Set up with your agent</a>
-      <a href="#slack">Chat from anywhere</a>
+      <a href="#get-started">Get started</a>
+      <a href="#slack">Slack anywhere</a>
       <a href="#what-it-does">What it does</a>
-      <a href="#trust">Privacy &amp; safety</a>
+      <a href="#trust">Control &amp; safety</a>
       <a href="#customize">Customize</a>
     </nav>
   </header>
@@ -39,7 +39,7 @@
           <a class="ghost" href="#what-it-does">See what it does &rarr;</a>
         </div>
         <ul class="pill-row" aria-label="Highlights">
-          <li>Runs privately on your computer</li>
+          <li>Notes, config &amp; tokens stay local</li>
           <li>Chat from any device via Slack</li>
           <li>Ask-before-write by default</li>
           <li>Auto-updates every 30 min</li>
@@ -47,43 +47,43 @@
       </div>
 
       <figure class="hero-art">
-        <svg viewBox="0 0 460 400" role="img" aria-labelledby="art-title art-desc" font-family="'Trebuchet MS', system-ui, sans-serif">
+        <svg viewBox="0 0 520 410" role="img" aria-labelledby="art-title art-desc" font-family="'Trebuchet MS', system-ui, sans-serif">
           <title id="art-title">Your personal assistant connected to your everyday tools and Slack</title>
-          <desc id="art-desc">A personal assistant at the center running privately on your computer, connected to Mail and Calendar, Slack on your phone and desktop, an optional Guarded Browser, and optional GitHub and cloud tools.</desc>
-          <ellipse cx="230" cy="196" rx="184" ry="138" fill="none" stroke="#d7bfa8" stroke-width="1.5" stroke-dasharray="3 8" stroke-linecap="round"/>
+          <desc id="art-desc">Your personal assistant at the center connected to Mail and Calendar, Slack on your phone and desktop, an optional Guarded Browser, and optional GitHub and cloud tools.</desc>
+          <ellipse cx="260" cy="204" rx="196" ry="140" fill="none" stroke="#d7bfa8" stroke-width="1.5" stroke-dasharray="3 8" stroke-linecap="round"/>
           <g stroke="#7a4a33" stroke-width="1.6" stroke-dasharray="5 5" stroke-linecap="round" fill="none">
-            <path d="M124 88 L170 138"/>
-            <path d="M336 88 L290 138"/>
-            <path d="M124 304 L170 254"/>
-            <path d="M336 304 L290 254"/>
+            <path d="M142 96 L196 146"/>
+            <path d="M378 96 L324 146"/>
+            <path d="M142 312 L196 262"/>
+            <path d="M378 312 L324 262"/>
           </g>
-          <path d="M230 12C231.2 19 234 22 244 25.5 234 29 231.2 32 230 39 228.8 32 226 29 216 25.5 226 22 228.8 19 230 12Z" fill="#a63c17"/>
-          <path d="M230 355C231 360.5 233.2 362.8 240.5 365.5 233.2 368.2 231 370.5 230 376 229 370.5 226.8 368.2 219.5 365.5 226.8 362.8 229 360.5 230 355Z" fill="#3e6753"/>
-          <circle cx="230" cy="196" r="82" fill="#f5d0b9" stroke="#a63c17" stroke-width="2.5"/>
-          <text x="230" y="178" text-anchor="middle" font-size="20" font-weight="700" fill="#382316">Your Assistant</text>
+          <path d="M260 14C261.2 21 264 24 274 27.5 264 31 261.2 34 260 41 258.8 34 256 31 246 27.5 256 24 258.8 21 260 14Z" fill="#a63c17"/>
+          <path d="M260 364C261 369.5 263.2 371.8 270.5 374.5 263.2 377.2 261 379.5 260 385 259 379.5 256.8 377.2 249.5 374.5 256.8 371.8 259 369.5 260 364Z" fill="#1f4f38"/>
+          <circle cx="260" cy="204" r="84" fill="#f5d0b9" stroke="#a63c17" stroke-width="2.5"/>
+          <text x="260" y="185" text-anchor="middle" font-size="20" font-weight="700" fill="#382316">Your Assistant</text>
           <g font-size="13.5" fill="#5a3a28" text-anchor="middle">
-            <text x="230" y="202">your memory</text>
-            <text x="230" y="221">your quiet hours</text>
-            <text x="230" y="240">your rules</text>
+            <text x="260" y="209">your memory</text>
+            <text x="260" y="228">your quiet hours</text>
+            <text x="260" y="247">your rules</text>
           </g>
           <g fill="#fffdf9" stroke="#d7bfa8" stroke-width="1.5">
-            <rect x="8" y="34" width="154" height="64" rx="12"/>
-            <rect x="298" y="34" width="154" height="64" rx="12"/>
-            <rect x="8" y="294" width="154" height="64" rx="12"/>
-            <rect x="298" y="294" width="154" height="64" rx="12"/>
+            <rect x="8" y="34" width="184" height="66" rx="12"/>
+            <rect x="328" y="34" width="184" height="66" rx="12"/>
+            <rect x="8" y="306" width="184" height="66" rx="12"/>
+            <rect x="328" y="306" width="184" height="66" rx="12"/>
           </g>
           <g text-anchor="middle" fill="#382316">
-            <text x="85" y="61" font-size="15.5" font-weight="700">Mail &amp; Calendar</text>
-            <text x="85" y="81" font-size="12.5" fill="#6c503e">Microsoft 365 &middot; WorkIQ</text>
+            <text x="100" y="62" font-size="15.5" font-weight="700">Mail &amp; Calendar</text>
+            <text x="100" y="83" font-size="12.5" fill="#5d4333">Microsoft 365 &middot; WorkIQ</text>
 
-            <text x="375" y="61" font-size="15.5" font-weight="700">Slack Anywhere</text>
-            <text x="375" y="81" font-size="12.5" fill="#6c503e">Phone, tablet &amp; desktop</text>
+            <text x="420" y="62" font-size="15.5" font-weight="700">Slack Anywhere</text>
+            <text x="420" y="83" font-size="12.5" fill="#5d4333">Phone, tablet &amp; desktop</text>
 
-            <text x="85" y="321" font-size="15.5" font-weight="700">Guarded Browser</text>
-            <text x="85" y="341" font-size="12.5" fill="#6c503e">Optional &middot; Ask-first</text>
+            <text x="100" y="334" font-size="15.5" font-weight="700">Guarded Browser</text>
+            <text x="100" y="355" font-size="12.5" fill="#5d4333">Optional &middot; Ask-first</text>
 
-            <text x="375" y="321" font-size="15.5" font-weight="700">Dev &amp; Cloud</text>
-            <text x="375" y="341" font-size="12.5" fill="#6c503e">Optional &middot; GitHub, ADO, Azure</text>
+            <text x="420" y="334" font-size="15.5" font-weight="700">Dev &amp; Cloud</text>
+            <text x="420" y="355" font-size="12.5" fill="#5d4333">GitHub &middot; ADO &middot; Azure</text>
           </g>
         </svg>
       </figure>
@@ -91,61 +91,78 @@
 
     <section id="get-started" aria-labelledby="start-title">
       <div class="agent-card">
-        <p class="eyebrow">Recommended &middot; No terminal skills required</p>
-        <h2 id="start-title">The easiest way to start: just ask your AI agent</h2>
-        <p class="section-copy" style="margin-bottom: 14px;">
-          Don't bother copying shell commands one by one. Paste the message below into <strong>Amplifier</strong> (or Claude Code, Codex, or GitHub Copilot). Your agent will read our setup playbook, ask what you want to name your assistant, install everything for your OS, connect Slack so you can chat from your phone, and only pause when it's your turn to click Sign In.
+        <p class="eyebrow">Recommended &middot; One line to copy</p>
+        <h2 id="start-title">Just ask your AI agent to set it up for you</h2>
+        <p class="section-copy" style="margin-bottom: 12px;">
+          Paste this single line into <strong>Amplifier</strong> (or Claude Code, Codex, or GitHub Copilot). The repository README points your agent straight to our automated playbook — it auto-detects your computer, timezone, and account defaults, sets up Slack so you can chat from your phone, and only pauses for your sign-in clicks.
         </p>
 
         <div class="prompt-box">
-          <span id="agent-prompt">Please read the setup playbook at https://bkrabach.github.io/constellation-assistant-packs-docs/setup-for-agents.md and set up my personal assistant on this computer for me, including Slack so I can message it from my phone and other devices. Ask me what I want to name it, my timezone, and which integrations I want, then handle the setup and walk me through any sign-in clicks.</span>
+          <span class="prompt-text" id="agent-prompt">Set up my personal assistant from https://github.com/bkrabach/constellation-assistant-packs</span>
           <button class="copy-primary" type="button" data-copy-target="agent-prompt">Copy prompt</button>
         </div>
 
         <ul class="agent-steps">
           <li>
-            <strong>1. Quick 30-second chat</strong>
-            <span>Your agent asks what to name your assistant, your timezone, and which tools you want turned on.</span>
+            <strong>1. Pick a name</strong>
+            <span>Your agent detects your OS and timezone automatically, then asks what to name your assistant and which tools to turn on.</span>
           </li>
           <li>
-            <strong>2. Agent installs &amp; wires it up</strong>
-            <span>Sets up Constellation, Vigil, 30-minute auto-updates, and launches the local Slack Connector wizard.</span>
+            <strong>2. Agent wires everything up</strong>
+            <span>Installs the pack, 30-minute auto-updates, and launches the local Slack Connector wizard for your OS.</span>
           </li>
           <li>
             <strong>3. Click Sign In &amp; say hello</strong>
-            <span>You approve Slack and (optionally) Microsoft 365 in your browser, then start chatting from any device.</span>
+            <span>Approve Slack and (optionally) Microsoft 365 in your browser, then message your assistant from any device.</span>
           </li>
         </ul>
 
         <p class="small" style="margin:0;">
-          Want to see exactly what your agent will do? Read the <a href="setup-for-agents.md">agent setup playbook (<code>setup-for-agents.md</code>)</a>.
+          Want to see the full instructions your agent follows? Read the <a href="setup-for-agents.md">agent setup playbook (<code>setup-for-agents.md</code>)</a>.
         </p>
+      </div>
+    </section>
+
+    <section aria-labelledby="powers-title">
+      <h2 id="powers-title">What powers this?</h2>
+      <p class="section-copy">
+        Two lightweight open building blocks handle the heavy lifting behind the scenes — you never have to learn their internals to use your assistant.
+      </p>
+      <div class="what-grid">
+        <div class="what-card">
+          <h3><a href="https://microsoft.github.io/amplifier-constellation/">Amplifier Constellation</a></h3>
+          <p>The open Amplifier framework for running persistent AI assistants across the apps you already use (like Slack) while keeping tools, permissions, and conversations cleanly separated.</p>
+        </div>
+        <div class="what-card">
+          <h3><a href="https://bkrabach.github.io/amplifier-constellation-vigil/">Vigil for Amplifier Constellation</a></h3>
+          <p>The always-on engine that keeps your assistant awake between messages — giving it one continuous memory across rooms, quiet background monitors, and scheduled follow-ups.</p>
+        </div>
       </div>
     </section>
 
     <section id="slack" aria-labelledby="slack-title">
       <div class="split-panel">
         <div>
-          <span class="badge">Hosted experience from any device</span>
-          <h2 id="slack-title">Chat with your assistant from your phone, tablet, or any browser</h2>
+          <span class="badge">Reachable from any device</span>
+          <h2 id="slack-title">Chat from your phone, tablet, or any browser via Slack</h2>
           <p class="section-copy" style="margin-bottom: 10px;">
-            Your assistant runs privately on your computer, while the official <strong>Slack Connector for Amplifier</strong> gives it a dedicated private DM in Slack. That means you can talk to it from iOS, Android, iPad, or any web browser — without exposing your machine to the internet or building a Slack app by hand.
+            Your assistant runs on your computer, while the official <strong>Slack Connector for Amplifier</strong> gives it a dedicated Slack DM (and optional channel presence). Talk to it from iOS, Android, iPad, or web — with zero Slack Developer Portal setup.
           </p>
           <ul class="check-list">
-            <li><strong>Native app for Windows, macOS, and Linux:</strong> Download one release — no Python or developer setup required for the connector.</li>
-            <li><strong>Zero Slack Developer Portal setup:</strong> Built-in local setup screen creates and connects your assistant's Slack app with one command paste.</li>
-            <li><strong>Always ready:</strong> Starts automatically when your computer boots and recovers on its own after sleep or restarts.</li>
-            <li><strong>1-tap approval cards:</strong> Whenever your assistant wants to take a browser or write action, it sends an Approve / Deny card right in Slack.</li>
+            <li><strong>Native app for Windows, macOS, and Linux:</strong> One release download — no developer toolchain required for the connector.</li>
+            <li><strong>Turnkey Slack setup:</strong> Built-in local setup screen connects your assistant with a single command paste — no manual app manifest or token juggling.</li>
+            <li><strong>Always ready:</strong> Starts automatically at login and recovers on its own after sleep or restarts.</li>
+            <li><strong>1-tap approval cards:</strong> External write or browser actions pop an Approve / Deny card right in Slack before running.</li>
           </ul>
         </div>
 
         <div class="slack-steps">
           <h3>How turnkey Slack onboarding works</h3>
           <ol>
-            <li><strong>Launch Slack Connector</strong> (your agent downloads the latest release for your OS from <a href="https://github.com/microsoft/amplifier-acp-slack/releases">GitHub Releases</a>).</li>
-            <li><strong>Connect your assistant</strong> on the local browser setup screen.</li>
-            <li><strong>Click "Copy command &amp; open Slack"</strong>, paste the private <code>/slackauthticket</code> command into your Slack workspace, and paste back the short confirmation code.</li>
-            <li><strong>Click "Open in Slack"</strong> — your assistant is now reachable from your phone and every device where you use Slack.</li>
+            <li><strong>Launch Slack Connector</strong> — your agent downloads the matching release from <a href="https://github.com/microsoft/amplifier-acp-slack/releases">GitHub Releases</a>.</li>
+            <li><strong>Connect your assistant</strong> on the local browser setup page.</li>
+            <li><strong>Click &ldquo;Copy command &amp; open Slack&rdquo;</strong>, paste the private <code>/slackauthticket</code> command in Slack, and paste back the short confirmation code.</li>
+            <li><strong>Click &ldquo;Open in Slack&rdquo;</strong> — your assistant is now reachable from your phone and every device where you use Slack.</li>
           </ol>
         </div>
       </div>
@@ -154,16 +171,16 @@
     <section id="what-it-does" aria-labelledby="does-title">
       <h2 id="does-title">What your assistant does for you</h2>
       <p class="section-copy">
-        Instead of wiring up tools, prompts, and background checks by hand, this pack bundles a proven personal executive assistant setup that adapts to you.
+        Instead of wiring up tools, prompts, and background checks by hand, this pack gives you a ready-to-use personal executive assistant that adapts to how you work.
       </p>
       <ul class="features">
         <li>
           <h3>Protects your attention</h3>
-          <p>Quietly checks your inbox, calendar, and Teams chats every 30 minutes and filters out noise — surfacing only what actually needs your decision or reply.</p>
+          <p>Checks your inbox, calendar, and Teams chats every 30 minutes and filters out noise — surfacing only what actually needs your decision or reply.</p>
         </li>
         <li>
           <h3>Remembers how you work</h3>
-          <p>Tell it once how you like updates formatted, who your key collaborators are, or what newsletters to skip. It remembers privately across sessions.</p>
+          <p>Tell it once how you like updates formatted, who your key collaborators are, or what to skip. It remembers across sessions in local memory.</p>
         </li>
         <li>
           <h3>Never drops a follow-up</h3>
@@ -171,7 +188,7 @@
         </li>
         <li>
           <h3>Same colleague everywhere</h3>
-          <p>Talk to it in Slack on your phone or in Amplifier at your desk — both share the exact same memory, schedule, and preferences.</p>
+          <p>Message it in Slack on your phone or in Amplifier at your desk — both connect to the exact same memory, schedule, and preferences.</p>
         </li>
         <li>
           <h3>Optional work &amp; engineering tools</h3>
@@ -187,7 +204,7 @@
     <section class="panel" aria-labelledby="day-title">
       <h2 id="day-title">A typical day with your assistant</h2>
       <p class="section-copy" style="margin-bottom:0">
-        Designed to feel like a calm, capable colleague — helpful when you need it, quiet when you're off the clock.
+        Designed to feel like a calm, capable colleague — helpful when you need it, silent when you're off the clock.
       </p>
       <ol class="timeline">
         <li>
@@ -197,13 +214,13 @@
         </li>
         <li>
           <span class="time">Every 30 min</span>
-          <h3>Quiet background checks</h3>
+          <h3>Quiet checks</h3>
           <p>Watches inbox, calendar, and Teams. Stays silent unless something genuinely needs your eyes.</p>
         </li>
         <li>
           <span class="time">Anytime</span>
-          <h3>Message from any device</h3>
-          <p>Ask in Slack or Amplifier to draft a reply, prep for a meeting, check a PR, or track a follow-up.</p>
+          <h3>Ask from anywhere</h3>
+          <p>Message in Slack or Amplifier to draft a reply, prep for a meeting, check a PR, or track a follow-up.</p>
         </li>
         <li>
           <span class="time">4:00 PM</span>
@@ -211,28 +228,28 @@
           <p>Catches unanswered messages or loose ends before you wrap up your day.</p>
         </li>
         <li>
-          <span class="time">8 PM – 8 AM</span>
-          <h3>Quiet hours &amp; sleep</h3>
+          <span class="time">8 PM &ndash; 8 AM</span>
+          <h3>Quiet hours</h3>
           <p>Holds non-urgent updates until morning and consolidates the day's notes overnight.</p>
         </li>
       </ol>
     </section>
 
     <section id="trust" aria-labelledby="trust-title">
-      <h2 id="trust-title">Built to stay yours</h2>
+      <h2 id="trust-title">Control, privacy &amp; safety</h2>
       <p class="section-copy">
-        Sharing the pack shares the setup and craftsmanship — never your data, your credentials, or control over your machine.
+        Your assistant runs on your computer using your configured AI model provider and connected work tools — while your personal memory, rules, and credentials stay local.
       </p>
       <div class="trust-grid">
         <div class="trust-card">
-          <span class="badge">Private &amp; local</span>
-          <h3>Your data stays on your computer</h3>
-          <p>Your assistant's name, your email, your sign-in tokens, and everything it remembers live strictly in private local files outside the pack repository.</p>
+          <span class="badge">Local state &amp; credentials</span>
+          <h3>Your config, tokens &amp; memory stay on your machine</h3>
+          <p>Your assistant's name, your email, your sign-in tokens, and everything it remembers are stored in private local files outside any shared git repository.</p>
         </div>
         <div class="trust-card">
           <span class="badge">Ask-before-write</span>
-          <h3>You approve every external action</h3>
-          <p>Starts in <code>ask</code> mode with zero pre-approved write mutations. Browser actions and write tools send a clear Approve / Deny card in Slack before running.</p>
+          <h3>You approve external actions</h3>
+          <p>Starts in <code>ask</code> mode with zero pre-approved write mutations. Browser actions and write tools send an Approve / Deny card in Slack before running.</p>
         </div>
         <div class="trust-card">
           <span class="badge">Hard guardrails</span>
@@ -250,19 +267,19 @@
     <section id="platforms" aria-labelledby="plat-title">
       <h2 id="plat-title">Runs on macOS, Windows, and Linux</h2>
       <p class="section-copy">
-        Pick your computer — your agent detects your operating system automatically and configures the right native background services.
+        Your agent detects your operating system automatically and configures the right native background services.
       </p>
 
       <div class="os-grid">
         <div class="os-card">
           <span class="badge">Native</span>
           <h3>macOS</h3>
-          <p>Constellation, Vigil, Slack Connector, and the 30-minute auto-sync all run natively using macOS LaunchAgents.</p>
+          <p>Amplifier Constellation, Vigil, Slack Connector, and the 30-minute auto-sync all run natively using macOS LaunchAgents.</p>
         </div>
         <div class="os-card">
           <span class="badge">Windows + WSL2</span>
           <h3>Windows 10 / 11</h3>
-          <p>Slack Connector runs natively on Windows; Vigil and <code>agent-pack</code> run cleanly in WSL2 (Ubuntu) with automatic background sync.</p>
+          <p>Slack Connector and Entra / WorkIQ sign-in run natively on Windows (using your Edge work profile), while Vigil and <code>agent-pack</code> run in WSL2 (Ubuntu).</p>
         </div>
         <div class="os-card">
           <span class="badge">Native</span>
@@ -274,7 +291,7 @@
       <details class="manual-box">
         <summary>Prefer to inspect or run the manual steps yourself?</summary>
         <p class="small" style="margin-top:12px;">
-          Most people just paste the prompt above into their AI agent. If you'd like to run the commands by hand, pick your platform below.
+          Most people just paste the 1-line prompt at the top into their AI agent. If you prefer running commands yourself, pick your platform below.
         </p>
 
         <div class="tabs" role="tablist" aria-label="Operating system">
@@ -284,7 +301,7 @@
         </div>
 
         <div class="tab-panel active" id="tab-macos" role="tabpanel">
-          <p class="small"><strong>Prerequisites:</strong> Collaborator access to the pack repo, <code>gh</code>, <code>uv</code>, Node 22+, Constellation Agent Instance, and Vigil.</p>
+          <p class="small"><strong>Prerequisites:</strong> Collaborator access to the pack repo, <code>gh</code>, <code>uv</code>, Node 22+, Amplifier Constellation Agent Instance, and Vigil.</p>
           <div class="code-wrap">
             <pre><code>gh auth login &amp;&amp; gh auth setup-git
 git clone https://github.com/bkrabach/constellation-assistant-packs ~/.local/share/constellation-packs
@@ -297,12 +314,12 @@ agent-pack init --repo ~/.local/share/constellation-packs</code></pre>
         </div>
 
         <div class="tab-panel" id="tab-windows" role="tabpanel">
-          <p class="small"><strong>Step 1 (PowerShell):</strong> Make sure WSL2 Ubuntu is installed (skip if you already have Ubuntu in WSL2):</p>
+          <p class="small"><strong>Step 1 (PowerShell):</strong> Ensure WSL2 Ubuntu is installed (skip if you already have it):</p>
           <div class="code-wrap">
             <pre><code>wsl --install -d Ubuntu</code></pre>
             <button class="copy-btn" type="button" data-copy>Copy</button>
           </div>
-          <p class="small"><strong>Step 2 (Inside WSL2 Ubuntu terminal):</strong> Clone the pack repo and run the guided setup:</p>
+          <p class="small"><strong>Step 2 (Inside WSL2 Ubuntu):</strong> Clone the pack repo and run the guided setup:</p>
           <div class="code-wrap">
             <pre><code>gh auth login &amp;&amp; gh auth setup-git
 git clone https://github.com/bkrabach/constellation-assistant-packs ~/.local/share/constellation-packs
@@ -311,11 +328,11 @@ agent-pack doctor
 agent-pack init --repo ~/.local/share/constellation-packs</code></pre>
             <button class="copy-btn" type="button" data-copy>Copy</button>
           </div>
-          <p class="small"><strong>Step 3 (Windows):</strong> Download the Windows <a href="https://github.com/microsoft/amplifier-acp-slack/releases">Slack Connector release</a> and follow its browser wizard to connect your Slack DM.</p>
+          <p class="small"><strong>Step 3 (Windows):</strong> Download the Windows <a href="https://github.com/microsoft/amplifier-acp-slack/releases">Slack Connector release</a> and follow its browser wizard to connect your Slack DM. If corporate Entra sign-in is required for WorkIQ, run the WorkIQ MCP bridge natively on Windows so it uses your Windows Entra / Edge work profile.</p>
         </div>
 
         <div class="tab-panel" id="tab-linux" role="tabpanel">
-          <p class="small"><strong>Prerequisites:</strong> Collaborator access to the pack repo, <code>gh</code>, <code>uv</code>, Node 22+, Constellation Agent Instance, and Vigil.</p>
+          <p class="small"><strong>Prerequisites:</strong> Collaborator access to the pack repo, <code>gh</code>, <code>uv</code>, Node 22+, Amplifier Constellation Agent Instance, and Vigil.</p>
           <div class="code-wrap">
             <pre><code>gh auth login &amp;&amp; gh auth setup-git
 git clone https://github.com/bkrabach/constellation-assistant-packs ~/.local/share/constellation-packs
@@ -339,14 +356,14 @@ agent-pack init --repo ~/.local/share/constellation-packs</code></pre>
     <section id="customize" aria-labelledby="custom-title">
       <h2 id="custom-title">Make it yours &amp; everyday commands</h2>
       <p class="section-copy">
-        You never need to edit files inside the git repo. Your personal settings stay in <code>~/.config/agent-pack/&lt;your-assistant&gt;/</code> (or <code>%APPDATA%\agent-pack\&lt;your-assistant&gt;\</code> on native Windows).
+        You never need to edit files inside the git repo. Your personal settings live in <code>~/.config/agent-pack/&lt;your-assistant&gt;/</code> (or <code>%APPDATA%\agent-pack\&lt;your-assistant&gt;\</code> on native Windows).
       </p>
 
       <div class="two-col">
         <div class="card">
           <h3>Your two personal files</h3>
           <p>
-            <strong><code>local.toml</code></strong> — Toggle integrations on or off, set your timezone or optional dev settings, or change your sync interval. Run <code>agent-pack apply</code> after editing.
+            <strong><code>local.toml</code></strong> — Toggle integrations on or off, set optional dev settings, or adjust your sync interval. Run <code>agent-pack apply</code> after editing.
           </p>
           <p style="margin-bottom:0">
             <strong><code>local-instructions.md</code></strong> — Write any personal rules or preferences in plain English. They are automatically appended after the shared pack instructions on every update.
@@ -355,24 +372,24 @@ agent-pack init --repo ~/.local/share/constellation-packs</code></pre>
 
         <div class="card">
           <h3>Handy commands</h3>
-          <table class="cmd-table">
-            <tr>
-              <td><code>agent-pack status --instance &lt;slug&gt;</code></td>
-              <td>Check synced version, platform, and 30-min sync state</td>
-            </tr>
-            <tr>
-              <td><code>agent-pack sync --instance &lt;slug&gt;</code></td>
-              <td>Pull the latest pack improvements immediately</td>
-            </tr>
-            <tr>
-              <td><code>agent-pack apply --instance &lt;slug&gt;</code></td>
-              <td>Re-apply after editing <code>local.toml</code> or personal rules</td>
-            </tr>
-            <tr>
-              <td><code>agent-pack doctor</code></td>
-              <td>Verify local prerequisites and GitHub login</td>
-            </tr>
-          </table>
+          <dl class="cmd-list">
+            <div>
+              <dt><code>agent-pack status --instance &lt;slug&gt;</code></dt>
+              <dd>Check synced version, platform, and 30-min auto-sync state.</dd>
+            </div>
+            <div>
+              <dt><code>agent-pack sync --instance &lt;slug&gt;</code></dt>
+              <dd>Pull the latest pack improvements immediately.</dd>
+            </div>
+            <div>
+              <dt><code>agent-pack apply --instance &lt;slug&gt;</code></dt>
+              <dd>Re-apply after editing <code>local.toml</code> or personal rules.</dd>
+            </div>
+            <div>
+              <dt><code>agent-pack doctor</code></dt>
+              <dd>Verify local prerequisites and GitHub login.</dd>
+            </div>
+          </dl>
         </div>
       </div>
 
@@ -387,7 +404,7 @@ agent-pack init --repo ~/.local/share/constellation-packs</code></pre>
         </details>
         <details class="faq-item">
           <summary>Do I need repo access before asking my agent to install?</summary>
-          <p>Yes — the pack repository (<code>bkrabach/constellation-assistant-packs</code>) is private. Ask the pack owner to add your GitHub username as a collaborator, then paste the agent prompt above.</p>
+          <p>Yes — the pack repository (<code>bkrabach/constellation-assistant-packs</code>) is private. Ask the pack owner to add your GitHub username as a collaborator, then paste the 1-line prompt above into your agent.</p>
         </details>
         <details class="faq-item">
           <summary>What happens when my laptop is asleep or offline during a 30-minute sync?</summary>
