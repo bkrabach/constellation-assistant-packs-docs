@@ -42,11 +42,12 @@ Wait for their quick reply, then handle everything end-to-end.
 ## Step 3 — Prepare the runtime environment by OS
 
 - **macOS:** Everything runs natively (`launchd` LaunchAgents for background services and 30-minute auto-sync).
-- **Windows 10 / 11:** Everything runs **natively on Windows — no WSL2 required**:
+- **Windows 10 / 11 & Windows 365 Cloud PC:** Everything runs **natively on Windows — no WSL2 required**:
   - **Vigil for Amplifier Constellation** installs natively via `install.ps1` (pinned `agent-runtime.exe`, per-user Windows Scheduled Task, no admin required).
   - **`agent-pack`** and **`workiq-mcp-bridge`** run natively on Windows (30-minute auto-sync via per-user `schtasks`).
   - **Microsoft 365 WorkIQ (`@microsoft/workiq`)** runs natively on Windows and silently inherits Windows Entra/WAM authentication from the user's signed-in work account.
   - **Slack Connector (`amplifier-acp-slack`)** runs natively on Windows.
+  - **Always-on on Windows 365 Enterprise Cloud PC:** Enterprise Cloud PCs are designed to keep running after you disconnect RDP, so Vigil's per-user `AtLogOn` Scheduled Task, `workiq-mcp-bridge`, and Slack Connector continue running while your laptop is closed. Sign in once after a Cloud PC reboot so the per-user tasks start, verify your org does not enforce an idle-session logoff timer, and confirm the assistant responds from Slack after disconnecting.
 - **Linux / Ubuntu (or optional WSL2):** Everything runs natively (`systemd --user` timers/services, with automatic `cron` fallback if systemd user session is inactive).
 
 Ensure core tools are present (`git`, `gh`, `uv`, `node` v22+, `npm`).
@@ -175,3 +176,15 @@ agent-pack upgrade --instance <slug> --only slack-connector
 # Confirm everything is healthy after upgrading
 agent-pack verify --instance <slug>
 ```
+
+---
+
+## Step 10 — Pausing recurring jobs during time off or holidays
+
+If a user is going out of office and wants zero unsolicited pings or background model spend while away (without losing memory, commitments, or settings):
+
+- **Light pause (keep chat available, silence proactive wakes):** Tell the assistant your out-of-office dates so it pauses scheduled briefings and recurring follow-ups until you return.
+- **Full pause (zero background runs):** Stop the Vigil background service until you return:
+  - **macOS:** `launchctl bootout gui/$(id -u)/io.vigil.<slug>` (resume: `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/io.vigil.<slug>.plist`)
+  - **Linux:** `systemctl --user stop vigil-<slug>.service` (resume: `systemctl --user start vigil-<slug>.service`)
+  - **Windows / Windows 365:** `schtasks /End /TN "Vigil-<slug>"` and `schtasks /Change /TN "Vigil-<slug>" /DISABLE` (resume: `/ENABLE` then `/Run`)
