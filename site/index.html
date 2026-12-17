@@ -29,7 +29,7 @@
   <main id="main">
     <section class="hero" aria-labelledby="hero-title">
       <div>
-        <p class="eyebrow">macOS &middot; Windows (WSL2) &middot; Linux</p>
+        <p class="eyebrow">macOS &middot; Windows &middot; Linux</p>
         <h1 id="hero-title">Your own personal assistant.<br>Set up by your agent in minutes.</h1>
         <p class="lead">
           Quietly watches your inbox, calendar, and chats while you focus. Surfaces only what needs your decision, reaches you on your phone or laptop through Slack, respects quiet hours, and stays up to date automatically every 30 minutes.
@@ -277,9 +277,9 @@
           <p>Amplifier Constellation, Vigil, Slack Connector, and the 30-minute auto-sync all run natively using macOS LaunchAgents.</p>
         </div>
         <div class="os-card">
-          <span class="badge">Windows + WSL2</span>
+          <span class="badge">Native</span>
           <h3>Windows 10 / 11</h3>
-          <p>Slack Connector and Entra / WorkIQ sign-in run natively on Windows (using your Edge work profile), while Vigil and <code>agent-pack</code> run in WSL2 (Ubuntu).</p>
+          <p>Vigil (<code>install.ps1</code>), Amplifier Constellation, Slack Connector, WorkIQ (silent Windows Entra sign-in), and 30-minute auto-sync all run natively on Windows &mdash; no WSL2 required.</p>
         </div>
         <div class="os-card">
           <span class="badge">Native</span>
@@ -296,7 +296,7 @@
 
         <div class="tabs" role="tablist" aria-label="Operating system">
           <button class="tab-btn" type="button" role="tab" aria-selected="true" data-tab="macos">macOS</button>
-          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="windows">Windows (WSL2)</button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="windows">Windows</button>
           <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="linux">Linux / Ubuntu</button>
         </div>
 
@@ -306,6 +306,7 @@
             <pre><code>gh auth login &amp;&amp; gh auth setup-git
 git clone https://github.com/bkrabach/constellation-assistant-packs ~/.local/share/constellation-packs
 uv tool install -e ~/.local/share/constellation-packs
+uv tool install git+https://github.com/bkrabach/workiq-mcp-bridge
 agent-pack doctor
 agent-pack init --repo ~/.local/share/constellation-packs</code></pre>
             <button class="copy-btn" type="button" data-copy>Copy</button>
@@ -314,21 +315,17 @@ agent-pack init --repo ~/.local/share/constellation-packs</code></pre>
         </div>
 
         <div class="tab-panel" id="tab-windows" role="tabpanel">
-          <p class="small"><strong>Step 1 (PowerShell):</strong> Ensure WSL2 Ubuntu is installed (skip if you already have it):</p>
+          <p class="small"><strong>Native Windows (PowerShell, no WSL2 needed):</strong> Clone the pack repo, install <code>agent-pack</code> and <code>workiq-mcp-bridge</code>, and run guided setup:</p>
           <div class="code-wrap">
-            <pre><code>wsl --install -d Ubuntu</code></pre>
-            <button class="copy-btn" type="button" data-copy>Copy</button>
-          </div>
-          <p class="small"><strong>Step 2 (Inside WSL2 Ubuntu):</strong> Clone the pack repo and run the guided setup:</p>
-          <div class="code-wrap">
-            <pre><code>gh auth login &amp;&amp; gh auth setup-git
-git clone https://github.com/bkrabach/constellation-assistant-packs ~/.local/share/constellation-packs
-uv tool install -e ~/.local/share/constellation-packs
+            <pre><code>gh auth login; gh auth setup-git
+git clone https://github.com/bkrabach/constellation-assistant-packs "$env:LOCALAPPDATA\constellation-packs"
+uv tool install -e "$env:LOCALAPPDATA\constellation-packs"
+uv tool install git+https://github.com/bkrabach/workiq-mcp-bridge
 agent-pack doctor
-agent-pack init --repo ~/.local/share/constellation-packs</code></pre>
+agent-pack init --repo "$env:LOCALAPPDATA\constellation-packs"</code></pre>
             <button class="copy-btn" type="button" data-copy>Copy</button>
           </div>
-          <p class="small"><strong>Step 3 (Windows):</strong> Download the Windows <a href="https://github.com/microsoft/amplifier-acp-slack/releases">Slack Connector release</a> and follow its browser wizard to connect your Slack DM. If corporate Entra sign-in is required for WorkIQ, run the WorkIQ MCP bridge natively on Windows so it uses your Windows Entra / Edge work profile.</p>
+          <p class="small">Install Vigil natively with <code>install.ps1</code> from <a href="https://github.com/bkrabach/amplifier-constellation-vigil">amplifier-constellation-vigil</a>, then download the Windows <a href="https://github.com/microsoft/amplifier-acp-slack/releases">Slack Connector release</a> to connect your Slack DM.</p>
         </div>
 
         <div class="tab-panel" id="tab-linux" role="tabpanel">
@@ -337,6 +334,7 @@ agent-pack init --repo ~/.local/share/constellation-packs</code></pre>
             <pre><code>gh auth login &amp;&amp; gh auth setup-git
 git clone https://github.com/bkrabach/constellation-assistant-packs ~/.local/share/constellation-packs
 uv tool install -e ~/.local/share/constellation-packs
+uv tool install git+https://github.com/bkrabach/workiq-mcp-bridge
 agent-pack doctor
 agent-pack init --repo ~/.local/share/constellation-packs</code></pre>
             <button class="copy-btn" type="button" data-copy>Copy</button>

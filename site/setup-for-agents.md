@@ -42,29 +42,31 @@ Wait for their quick reply, then handle everything end-to-end.
 ## Step 3 — Prepare the runtime environment by OS
 
 - **macOS:** Everything runs natively (`launchd` LaunchAgents for background services and 30-minute auto-sync).
-- **Linux / Ubuntu:** Everything runs natively (`systemd --user` timers/services, with automatic `cron` fallback if systemd user session is inactive).
-- **Windows 10 / 11:**
-  - The **Slack Connector** (`amplifier-acp-slack`) runs **natively on Windows**.
-  - **Microsoft 365 / Entra sign-in (WorkIQ):** If the user's organization enforces Windows Entra device compliance / Conditional Access, run the **WorkIQ MCP bridge natively on Windows** (bound to loopback `127.0.0.1:47910`) so it authenticates cleanly through the user's Windows Entra / Microsoft Edge work profile.
-  - **Vigil for Amplifier Constellation** and **`agent-pack`** run inside **WSL2 (Ubuntu)** (Vigil uses POSIX sockets/file locks). Check `wsl -l -v`; if Ubuntu isn't installed yet, run `wsl --install -d Ubuntu` (tell the user if a reboot or initial Ubuntu username prompt is needed), then run the Linux setup steps inside `wsl -d Ubuntu`.
+- **Windows 10 / 11:** Everything runs **natively on Windows — no WSL2 required**:
+  - **Vigil for Amplifier Constellation** installs natively via `install.ps1` (pinned `agent-runtime.exe`, per-user Windows Scheduled Task, no admin required).
+  - **`agent-pack`** and **`workiq-mcp-bridge`** run natively on Windows (30-minute auto-sync via per-user `schtasks`).
+  - **Microsoft 365 WorkIQ (`@microsoft/workiq`)** runs natively on Windows and silently inherits Windows Entra/WAM authentication from the user's signed-in work account.
+  - **Slack Connector (`amplifier-acp-slack`)** runs natively on Windows.
+- **Linux / Ubuntu (or optional WSL2):** Everything runs natively (`systemd --user` timers/services, with automatic `cron` fallback if systemd user session is inactive).
 
 Ensure core tools are present (`git`, `gh`, `uv`, `node` v22+, `npm`).
 
 ---
 
-## Step 4 — Authenticate GitHub, clone the private pack repo, and install `agent-pack`
+## Step 4 — Authenticate GitHub, clone the pack repo, and install `agent-pack` + `workiq-mcp-bridge`
 
 1. If `gh auth status` is not signed in, run `gh auth login` (guide the user through the one-time browser code) and `gh auth setup-git` so 30-minute background `git pull --ff-only` works non-interactively.
 2. Clone (or pull) the private pack repo:
-   ```bash
-   git clone https://github.com/bkrabach/constellation-assistant-packs ~/.local/share/constellation-packs
-   ```
+   - macOS / Linux: `git clone https://github.com/bkrabach/constellation-assistant-packs ~/.local/share/constellation-packs`
+   - Windows (PowerShell): `git clone https://github.com/bkrabach/constellation-assistant-packs "$env:LOCALAPPDATA\constellation-packs"`
    - **If GitHub returns 404 / Repository not found:** Pause politely and tell the user to ask the pack maintainer to add their GitHub username as a collaborator on `bkrabach/constellation-assistant-packs`, then reply once added so you can resume.
-3. Install `agent-pack` and check local health:
+3. Install `agent-pack` and the public `workiq-mcp-bridge` (`https://github.com/bkrabach/workiq-mcp-bridge`):
    ```bash
    uv tool install -e ~/.local/share/constellation-packs
+   uv tool install git+https://github.com/bkrabach/workiq-mcp-bridge
    agent-pack doctor
    ```
+   *(If `uv` cannot reach `files.pythonhosted.org` behind a corporate PyPI mirror, install with `pip` into a dedicated venv so `pip.ini` is honored.)*
 
 ---
 
@@ -72,8 +74,10 @@ Ensure core tools are present (`git`, `gh`, `uv`, `node` v22+, `npm`).
 
 Use `<slug>` = lowercase hyphenated form of the user's chosen assistant name.
 
-1. Check whether Vigil is installed at `~/.local/share/vigil/<slug>`.
-2. If not installed, install Vigil from `https://github.com/bkrabach/amplifier-constellation-vigil` (`./install.sh --name <slug> ...`) and ensure the Agent Instance home exists (`~/Library/Application Support/AgentInstance/<slug>` on macOS, `~/.local/share/agent-instance/<slug>` on Linux/WSL2).
+1. Check whether Vigil is installed (`~/.local/share/vigil/<slug>` on macOS/Linux, `%LOCALAPPDATA%\vigil\<slug>` on Windows).
+2. If not installed, clone `https://github.com/bkrabach/amplifier-constellation-vigil` and run:
+   - macOS / Linux: `./install.sh --name <slug> ...`
+   - Windows (PowerShell): `.\install.ps1 -Name "<Assistant Name>" ...`
 3. Ensure `approval_policy` starts in `ask` mode with zero pre-approved write mutations.
 
 ---
@@ -111,7 +115,7 @@ If the user wants Slack access (recommended):
 1. Download the latest native **Slack Connector for Amplifier** release matching their desktop OS (**macOS**, **Windows**, or **Linux**) from:
    `https://github.com/microsoft/amplifier-acp-slack/releases`
 2. Extract and launch the connector app (new enrollments automatically enable start-on-login and automatic crash recovery).
-3. Point it at the user's Agent Instance / Vigil ACP endpoint (on Windows, via `wsl.exe -d Ubuntu -- ...` if Vigil runs in WSL2).
+3. Point it at the user's Agent Instance / Vigil ACP endpoint (`vigil acp --home ...` natively on macOS, Windows, or Linux).
 4. Open the connector's local browser setup page so the user can complete the turnkey Slack flow (no Slack Developer Portal required):
    - Choose a local connector password on first launch.
    - Click **Copy command & open Slack**, paste the private `/slackauthticket` command in Slack, approve, and paste back the short confirmation code.
@@ -122,7 +126,8 @@ If the user wants Slack access (recommended):
 
 ## Step 8 — Optional sign-ins & final verification
 
-1. **Microsoft 365 (WorkIQ), if enabled:** Guide the user through signing into their Microsoft 365 work account when prompted, then confirm the WorkIQ MCP endpoint responds cleanly (`HTTP 200`).
+1. **Microsoft 365 (WorkIQ), if enabled:** Run one persistent `workiq-mcp-bridge` (installed from `https://github.com/bkrabach/workiq-mcp-bridge`) pointing at a pinned local `@microsoft/workiq/bin/workiq.js` with `--account <user-email>`, then confirm `workiq-mcp-bridge health --port 47910` returns `status: ok`.
+   - **macOS SSO / Token Protection tip:** If Entra Token Protection is enforced, the user **must** complete the native macOS SSO popup (opting out to a plain browser login triggers a Token Protection error). If the native SSO popup loops repeatedly: (a) open **Intune Company Portal** and verify the Mac is compliant with Platform SSO signed in; (b) run one interactive sign-in in Terminal with `--account <email>` and click **Always Allow** for macOS Keychain; (c) clear stale `workiq` entries in Keychain Access if needed, and keep WorkIQ behind the single persistent `workiq-mcp-bridge` rather than spawning ephemeral `npx` processes.
 2. **Optional Azure DevOps / Azure read-only, if enabled:** Confirm `az account show` succeeds (or guide `az login`).
 3. **Final health check:** Verify `agent-pack status --instance <slug>`, Vigil running, all enabled MCP bridges responding, and Slack Connector connected.
 4. **Warm handoff:** Let the user know **<Assistant Name>** is live, show them where to message it in Slack or Amplifier, and suggest 3 starter messages they can try right away.
