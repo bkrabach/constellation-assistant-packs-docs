@@ -51,6 +51,13 @@ Wait for their quick reply, then handle everything end-to-end.
 
 Ensure core tools are present (`git`, `gh`, `uv`, `node` v22+, `npm`).
 
+**Upfront write-permission preflight (avoids repeated mid-setup permission pauses):**
+Before writing files or delegating to sub-workers, confirm write access to the 4 user-local directories this setup updates (do not spawn multiple workers that each get blocked on separate file-write approvals):
+- Pack checkout: `~/.local/share/constellation-packs` (Windows: `%LOCALAPPDATA%\constellation-packs`)
+- Pack config: `~/.config/agent-pack` (Windows: `%APPDATA%\agent-pack`)
+- Vigil home: `~/.local/share/vigil/<slug>` (Windows: `%LOCALAPPDATA%\vigil\<slug>`)
+- Agent Instance & Slack Connector homes: `~/Library/Application Support/AgentInstance/<slug>` & `.../acp-slack-adapter/<slug>` (macOS), `~/.local/share/...` (Linux), `%LOCALAPPDATA%\...` (Windows)
+
 ---
 
 ## Step 4 — Authenticate GitHub, clone the pack repo, and install `agent-pack` + `workiq-mcp-bridge`
@@ -74,9 +81,15 @@ Ensure core tools are present (`git`, `gh`, `uv`, `node` v22+, `npm`).
 
 Use `<slug>` = lowercase hyphenated form of the user's chosen assistant name.
 
+**Canonical repositories & exact paths (never guess repo names or global binaries):**
+- **Agent Instance:** `https://github.com/microsoft/amplifier-constellation-instance` (always pass `--home <agent_instance_home>` when calling its CLI; runtime config lives under `engine/home/runtime.json` or `engine/runtime.json` depending on version — check which exists).
+- **Vigil:** `https://github.com/bkrabach/amplifier-constellation-vigil` — the installed executable lives inside its venv (`<vigil_home>/venv/bin/vigil` on macOS/Linux, `<vigil_home>\venv\Scripts\vigil.exe` on Windows), **not** `~/.local/bin/vigil`.
+- **WorkIQ MCP Bridge:** `https://github.com/bkrabach/workiq-mcp-bridge`
+- **Slack Connector:** `https://github.com/microsoft/amplifier-acp-slack/releases`
+
 1. Check whether Vigil is installed (`~/.local/share/vigil/<slug>` on macOS/Linux, `%LOCALAPPDATA%\vigil\<slug>` on Windows).
 2. If not installed, clone `https://github.com/bkrabach/amplifier-constellation-vigil` and run:
-   - macOS / Linux: `./install.sh --name <slug> ...`
+   - macOS / Linux: `./install.sh --name <slug> ...` *(Note: on older `install.sh` versions under macOS Bash 3.2, if `IDENTITIES[@]: unbound variable` occurs when no `--identity` flag is passed, run `<vigil_home>/venv/bin/vigil --home <vigil_home> init --name "<Assistant Name>" --owner-name "<Owner>" --os-user "$(id -un)" --timezone "<TZ>"` once and re-run `./install.sh`.)*
    - Windows (PowerShell): `.\install.ps1 -Name "<Assistant Name>" ...`
 3. **Model provider auth (OAuth-first — avoid surprise PAT prompts):** Configure the Vigil engine (`vigil engine init`) using the user's preferred provider / OAuth login rather than asking them to manually mint fine-grained Copilot personal access tokens (unless they explicitly ask for PAT auth).
 4. Ensure `approval_policy` starts in `ask` mode with zero pre-approved write mutations.
@@ -85,7 +98,7 @@ Use `<slug>` = lowercase hyphenated form of the user's chosen assistant name.
 
 ## Step 6 — Initialize the pack, manage `workiq-mcp-bridge`, and run pre-flight verification
 
-Run `agent-pack init` **non-interactively** with the detected + confirmed values:
+Run `agent-pack init` **non-interactively** with the detected + confirmed values — **do NOT pass `--no-apply`** (passing `--no-apply` writes `local.toml` without wiring WorkIQ, instructions, or the 30-minute auto-sync scheduler):
 
 ```bash
 agent-pack init \
@@ -122,15 +135,15 @@ If the user **does** want Slack (phone, tablet, and web access):
 
 1. Download the latest native **Slack Connector for Amplifier** release matching their desktop OS (**macOS**, **Windows**, or **Linux**) from:
    `https://github.com/microsoft/amplifier-acp-slack/releases`
-2. Extract and launch the connector app (new enrollments automatically enable start-on-login and automatic crash recovery).
-3. **Pre-configure the agent connection BEFORE handing the browser to the user:** Explicitly set the connector's `agent_command` (e.g. `<vigil_bin> --home <vigil_home> acp`) and `working_directory` (`<vigil_home>`), then run the connector's own connection test. Leaving these blank causes `"The agent connection needs attention"` when the user clicks Save.
+2. Extract and launch the connector app (new enrollments automatically enable start-on-login and automatic crash recovery; note `acp-slack-adapter native-start --request-id` requires a valid **UUID**, not an arbitrary label string).
+3. **Pre-configure the agent connection BEFORE handing the browser to the user:** Explicitly set the connector's `agent_command` (e.g. `<vigil_home>/venv/bin/vigil` with args `["--home", "<vigil_home>", "acp"]`) and `working_directory` (`<vigil_home>`), then run the connector's own connection test. Leaving these blank causes `"The agent connection needs attention"` when the user clicks Save.
 4. **CRITICAL — Use the authenticated setup URL, NEVER the bare dashboard URL:**
    - First-time setup (`Create account`) **requires** the short-lived one-time `?setup=<token>` URL printed/generated by the Slack Connector app. Opening `http://127.0.0.1:<port>` without the setup token leaves **Create account** disabled or spinning indefinitely.
    - Generate/capture a fresh authenticated setup URL right before asking the user to click it. If the user reports the code expired or **Create account** spins, immediately generate and open a fresh authenticated setup URL for them.
    - Guide the user cleanly without assuming Slack expertise: choose a local connector password, then click **Copy command & open Slack**, paste the private `/slackauthticket` command in Slack, approve, and paste back the short confirmation code.
-   - **New Free Slack workspaces fallback (`/slackauthticket` unrecognized):** Brand-new Free Slack workspaces sometimes do not have `/slackauthticket` enabled. If Slack says the command isn't recognized, fall back to Slack's **Manual / Pre-filled App Manifest** flow (`api.slack.com/apps`): create the app from the connector's manifest, copy the **App-Level Token** (with `connections:write` scope) and **Bot User OAuth Token**, and save them into the connector for the user.
+   - **CRITICAL — Plain-text `/slackauthticket` paste tip:** If Slack says `/slackauthticket` is unrecognized when pasted from an agent chat or browser, it is almost always because **rich-text formatting broke Slack's slash-command detection**. Tell the user to **type `/slackauthticket ` manually** (or paste as plain text with `Cmd+Shift+V` / `Ctrl+Shift+V`) and then paste the ticket code. Only if `/slackauthticket` is genuinely unavailable on a brand-new Free Slack workspace, fall back to Slack's **Manual / Pre-filled App Manifest** flow (`api.slack.com/apps`): create the app from the connector's manifest, copy the **App-Level Token** (with `connections:write` scope) and **Bot User OAuth Token**, and save them into the connector for the user.
    - Wait until `acp-slack-adapter api GET status` reports `runtime.state == "running"` and `slack_connection.state == "connected"`.
-5. **Channel participation:** If the user plans to invite their assistant into shared or multi-bot Slack channels (not just 1:1 DMs) and wants it to decide when to jump in without needing an `@mention`, set `"participation": "ambient"` via the connector's Settings page or `acp-slack-adapter api PUT config`.
+5. **Channel participation (`mentions` vs `ambient`):** By default Slack Connector responds automatically in **1:1 DMs** without an `@mention`, while **channels** default to `"participation": "mentions"` (requires `@mention`). If the user wants their assistant to participate in channels without needing an `@mention`, set `"participation": "ambient"` via the connector's Settings page or `acp-slack-adapter api PUT config`.
 
 ---
 
@@ -139,5 +152,5 @@ If the user **does** want Slack (phone, tablet, and web access):
 1. **Microsoft 365 (WorkIQ), if enabled:** Run one persistent `workiq-mcp-bridge` (installed from `https://github.com/bkrabach/workiq-mcp-bridge`) pointing at a pinned local `@microsoft/workiq/bin/workiq.js` with `--account <user-email>`, then confirm `workiq-mcp-bridge health --port 47910` returns `status: ok`.
    - **macOS SSO / Token Protection tip:** If Entra Token Protection is enforced, the user **must** complete the native macOS SSO popup (opting out to a plain browser login triggers a Token Protection error). If the native SSO popup loops repeatedly: (a) open **Intune Company Portal** and verify the Mac is compliant with Platform SSO signed in; (b) run one interactive sign-in in Terminal with `--account <email>` and click **Always Allow** for macOS Keychain; (c) clear stale `workiq` entries in Keychain Access if needed, and keep WorkIQ behind the single persistent `workiq-mcp-bridge` rather than spawning ephemeral `npx` processes.
 2. **Optional Azure DevOps / Azure read-only, if enabled:** Confirm `az account show` succeeds (or guide `az login`).
-3. **Final health check:** Verify `agent-pack status --instance <slug>`, Vigil running, all enabled MCP bridges responding, and Slack Connector connected.
-4. **Warm handoff:** Let the user know **<Assistant Name>** is live, show them where to message it in Slack or Amplifier, and suggest 3 starter messages they can try right away.
+3. **Final health check (hard completion gate — never declare setup done while any required check fails):** Run `agent-pack verify --instance <slug>` and confirm **every required check exits 0** (`config_files`, `vigil_daemon`, `vigil_acp`, `mcp:workiq`, plus `slack_connector` if enabled) and that `agent-pack status --instance <slug>` confirms the 30-minute auto-sync scheduler is active.
+4. **Warm handoff & Day-1 Calibration:** Let the user know **<Assistant Name>** is live, show them where to message it in Slack or Amplifier, and suggest they start with `"Hi! Show me what you can do for me right now and let's calibrate how we work together."` (the pack's built-in instructions will automatically inspect their live tools, demo real inbox/calendar/Teams/team-update capabilities, and learn their active hours, noise rules, and priorities).
