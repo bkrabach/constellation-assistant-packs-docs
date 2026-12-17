@@ -152,5 +152,26 @@ If the user **does** want Slack (phone, tablet, and web access):
 1. **Microsoft 365 (WorkIQ), if enabled:** Run one persistent `workiq-mcp-bridge` (installed from `https://github.com/bkrabach/workiq-mcp-bridge`) pointing at a pinned local `@microsoft/workiq/bin/workiq.js` with `--account <user-email>`, then confirm `workiq-mcp-bridge health --port 47910` returns `status: ok`.
    - **macOS SSO / Token Protection tip:** If Entra Token Protection is enforced, the user **must** complete the native macOS SSO popup (opting out to a plain browser login triggers a Token Protection error). If the native SSO popup loops repeatedly: (a) open **Intune Company Portal** and verify the Mac is compliant with Platform SSO signed in; (b) run one interactive sign-in in Terminal with `--account <email>` and click **Always Allow** for macOS Keychain; (c) clear stale `workiq` entries in Keychain Access if needed, and keep WorkIQ behind the single persistent `workiq-mcp-bridge` rather than spawning ephemeral `npx` processes.
 2. **Optional Azure DevOps / Azure read-only, if enabled:** Confirm `az account show` succeeds (or guide `az login`).
-3. **Final health check (hard completion gate — never declare setup done while any required check fails):** Run `agent-pack verify --instance <slug>` and confirm **every required check exits 0** (`config_files`, `vigil_daemon`, `vigil_acp`, `mcp:workiq`, plus `slack_connector` if enabled) and that `agent-pack status --instance <slug>` confirms the 30-minute auto-sync scheduler is active.
+3. **Final health check (hard completion gate — never declare setup done while any required check fails):** Run `agent-pack verify --instance <slug>` and confirm **every required check exits 0** (`config_files`, `vigil_daemon`, `vigil_acp`, `mcp:workiq`, plus `slack_connector` if enabled; `verify` also checks upstream versions for `vigil`, `agent-runtime`, `workiq-mcp-bridge`, and `slack-connector`) and that `agent-pack status --instance <slug>` confirms the 30-minute auto-sync scheduler is active.
 4. **Warm handoff & Day-1 Calibration:** Let the user know **<Assistant Name>** is live, show them where to message it in Slack or Amplifier, and suggest they start with `"Hi! Show me what you can do for me right now and let's calibrate how we work together."` (the pack's built-in instructions will automatically inspect their live tools, demo real inbox/calendar/Teams/team-update capabilities, and learn their active hours, noise rules, and priorities).
+
+---
+
+## Step 9 — Ongoing core binary upgrades (`agent-pack upgrade`)
+
+Shared pack instructions, monitors, and sidecar scripts stay up to date automatically every 30 minutes via `agent-pack sync`. Core runtime binaries (`vigil`, `agent-runtime`, `workiq-mcp-bridge`, and `slack-connector`) are checked by `agent-pack verify` and upgraded safely on demand without touching user personalization (`local.toml`, `local-instructions.md`, `vigil.toml`, `state.sqlite3`, `secrets/`, `adapter.json`, or Slack tokens):
+
+```bash
+# Preview available binary upgrades without modifying anything
+agent-pack upgrade --instance <slug> --dry-run
+
+# Upgrade all outdated core components safely (SHA-256 verified for runtime & Slack Connector)
+agent-pack upgrade --instance <slug>
+
+# Or target a single component
+agent-pack upgrade --instance <slug> --only vigil
+agent-pack upgrade --instance <slug> --only slack-connector
+
+# Confirm everything is healthy after upgrading
+agent-pack verify --instance <slug>
+```

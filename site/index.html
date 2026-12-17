@@ -397,6 +397,10 @@ agent-pack init --repo ~/.local/share/constellation-packs</code></pre>
           <p>No. Memory, journals, commitments, secrets, quiet hours, unmanaged tool connections, and your <code>local-instructions.md</code> are never overwritten. Updates only refresh shared pack instructions, managed monitors, and pinned sidecar scripts.</p>
         </details>
         <details class="faq-item">
+          <summary>How do core components (Vigil, agent-runtime, WorkIQ bridge, Slack Connector) stay up to date?</summary>
+          <p>Your assistant checks versions periodically via <code>agent-pack verify</code> and lets you know when a newer core release is available. Running <code>agent-pack upgrade --instance &lt;name&gt;</code> (or previewing first with <code>--dry-run</code>) safely upgrades binaries only — with SHA-256 verification and automatic backup — without touching your memory, secrets, or personal preferences.</p>
+        </details>
+        <details class="faq-item">
           <summary>Can I name my assistant whatever I want?</summary>
           <p>Yes — you pick any name during setup. Nothing in the shared pack hardcodes anyone else's name, account, or team.</p>
         </details>
