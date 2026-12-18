@@ -20,7 +20,7 @@ Before messaging the user, inspect the machine to pre-fill defaults:
    - Linux / WSL: `timedatectl show -p Timezone --value 2>/dev/null || cat /etc/timezone 2>/dev/null || readlink /etc/localtime | sed 's|.*/zoneinfo/||'`
    - Windows (PowerShell): map `[TimeZoneInfo]::Local.Id` to IANA (or read inside WSL2).
 3. **Display name & email:** Read `git config user.name` and `git config user.email` (and `gh api user --jq '.name, .email'` if needed).
-4. **GitHub access check:** Check `gh auth status` and whether `bkrabach/constellation-assistant-packs` is accessible (`gh repo view bkrabach/constellation-assistant-packs --json name`).
+4. **GitHub CLI check:** Check `gh auth status` (optional for cloning since `bkrabach/constellation-assistant-packs` is public, recommended if enabling GitHub integrations or authenticated `agent-pack verify` version checks).
 
 ---
 
@@ -62,13 +62,12 @@ Before writing files or delegating to sub-workers, confirm write access to the 4
 
 ---
 
-## Step 4 — Authenticate GitHub, clone the pack repo, and install `agent-pack` + `workiq-mcp-bridge`
+## Step 4 — Clone the pack repo and install `agent-pack` + `workiq-mcp-bridge`
 
-1. If `gh auth status` is not signed in, run `gh auth login` (guide the user through the one-time browser code) and `gh auth setup-git` so 30-minute background `git pull --ff-only` works non-interactively.
-2. Clone (or pull) the private pack repo:
+1. Optionally run `gh auth login && gh auth setup-git` if the user wants GitHub repo integrations or higher API rate limits.
+2. Clone (or pull) the public pack repo:
    - macOS / Linux: `git clone https://github.com/bkrabach/constellation-assistant-packs ~/.local/share/constellation-packs`
    - Windows (PowerShell): `git clone https://github.com/bkrabach/constellation-assistant-packs "$env:LOCALAPPDATA\constellation-packs"`
-   - **If GitHub returns 404 / Repository not found:** Pause politely and tell the user to ask the pack maintainer to add their GitHub username as a collaborator on `bkrabach/constellation-assistant-packs`, then reply once added so you can resume.
 3. Install `agent-pack` and the public `workiq-mcp-bridge` (`https://github.com/bkrabach/workiq-mcp-bridge`):
    ```bash
    uv tool install -e ~/.local/share/constellation-packs

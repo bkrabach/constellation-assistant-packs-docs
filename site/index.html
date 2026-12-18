@@ -301,7 +301,7 @@
         </div>
 
         <div class="tab-panel active" id="tab-macos" role="tabpanel">
-          <p class="small"><strong>Prerequisites:</strong> Collaborator access to the pack repo, <code>gh</code>, <code>uv</code>, Node 22+, Amplifier Constellation Agent Instance, and Vigil.</p>
+          <p class="small"><strong>Prerequisites:</strong> <code>git</code>, <code>uv</code>, Node 22+, Amplifier Constellation Agent Instance, and Vigil.</p>
           <div class="code-wrap">
             <pre><code>gh auth login &amp;&amp; gh auth setup-git
 git clone https://github.com/bkrabach/constellation-assistant-packs ~/.local/share/constellation-packs
@@ -329,7 +329,7 @@ agent-pack init --repo "$env:LOCALAPPDATA\constellation-packs"</code></pre>
         </div>
 
         <div class="tab-panel" id="tab-linux" role="tabpanel">
-          <p class="small"><strong>Prerequisites:</strong> Collaborator access to the pack repo, <code>gh</code>, <code>uv</code>, Node 22+, Amplifier Constellation Agent Instance, and Vigil.</p>
+          <p class="small"><strong>Prerequisites:</strong> <code>git</code>, <code>uv</code>, Node 22+, Amplifier Constellation Agent Instance, and Vigil.</p>
           <div class="code-wrap">
             <pre><code>gh auth login &amp;&amp; gh auth setup-git
 git clone https://github.com/bkrabach/constellation-assistant-packs ~/.local/share/constellation-packs
@@ -405,8 +405,8 @@ agent-pack init --repo ~/.local/share/constellation-packs</code></pre>
           <p>Yes — you pick any name during setup. Nothing in the shared pack hardcodes anyone else's name, account, or team.</p>
         </details>
         <details class="faq-item">
-          <summary>Do I need repo access before asking my agent to install?</summary>
-          <p>Yes — the pack repository (<code>bkrabach/constellation-assistant-packs</code>) is private. Ask the pack owner to add your GitHub username as a collaborator, then paste the 1-line prompt above into your agent.</p>
+          <summary>Do I need special repo access or an invite to install?</summary>
+          <p>No — the pack repository (<code>bkrabach/constellation-assistant-packs</code>), Vigil, and <code>workiq-mcp-bridge</code> are all public. Just paste the 1-line prompt above into your AI agent to get started.</p>
         </details>
         <details class="faq-item">
           <summary>Can I run my assistant 24/7 on a Windows 365 Cloud PC?</summary>
@@ -429,7 +429,7 @@ agent-pack init --repo ~/.local/share/constellation-packs</code></pre>
     <nav aria-label="Footer">
       <a href="setup-for-agents.md">Agent playbook</a>
       <a href="https://github.com/microsoft/amplifier-acp-slack/releases">Slack Connector</a>
-      <a href="https://github.com/bkrabach/constellation-assistant-packs">Pack repo (private)</a>
+      <a href="https://github.com/bkrabach/constellation-assistant-packs">Pack repo</a>
     </nav>
   </footer>
 
