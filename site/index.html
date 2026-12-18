@@ -410,7 +410,7 @@ agent-pack init --repo ~/.local/share/constellation-packs</code></pre>
         </details>
         <details class="faq-item">
           <summary>Can I run my assistant 24/7 on a Windows 365 Cloud PC?</summary>
-          <p>Yes — Windows 365 Enterprise Cloud PCs stay running after you disconnect, and Vigil, <code>agent-pack</code>, WorkIQ, and Slack Connector all run natively on Windows (no WSL2). Sign in once after any reboot so the per-user Scheduled Tasks start, confirm your tenant doesn't enforce an idle-session logoff timer, and verify from Slack after disconnecting.</p>
+          <p>Yes — Windows 365 Enterprise Cloud PCs stay running after you disconnect, and Vigil, <code>agent-pack</code>, WorkIQ, and Slack Connector all run natively on Windows (no WSL2). Sign in once after any reboot so the per-user Scheduled Tasks start, confirm your tenant doesn't enforce an idle-session logoff timer, and verify from Slack after disconnecting. <strong>Corporate Intune / WDAC note:</strong> if Windows App Control blocks unsigned <code>.exe</code> installers on a managed Cloud PC, run the Linux stack inside <strong>WSL2</strong> on that same Windows 365 Cloud PC until Windows binaries are Authenticode-signed.</p>
         </details>
         <details class="faq-item">
           <summary>How do I pause recurring jobs during vacations or holidays?</summary>

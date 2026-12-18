@@ -48,6 +48,7 @@ Wait for their quick reply, then handle everything end-to-end.
   - **Microsoft 365 WorkIQ (`@microsoft/workiq`)** runs natively on Windows and silently inherits Windows Entra/WAM authentication from the user's signed-in work account.
   - **Slack Connector (`amplifier-acp-slack`)** runs natively on Windows.
   - **Always-on on Windows 365 Enterprise Cloud PC:** Enterprise Cloud PCs are designed to keep running after you disconnect RDP, so Vigil's per-user `AtLogOn` Scheduled Task, `workiq-mcp-bridge`, and Slack Connector continue running while your laptop is closed. Sign in once after a Cloud PC reboot so the per-user tasks start, verify your org does not enforce an idle-session logoff timer, and confirm the assistant responds from Slack after disconnecting.
+  - **Enterprise App Control (Intune / WDAC) note:** On locked-down corporate Windows 365 or Intune-managed PCs, Windows App Control for Business (WDAC) may hard-block unsigned `.exe` downloads (`"This app has been blocked by your system administrator"` on `AmplifierSetup-*.exe`, `agent-runtime.exe`, or `acp-slack-adapter.exe`). Until Windows releases are Authenticode-signed (e.g., via ESRP), run the Linux stack inside **WSL2** on that same always-on Windows 365 Cloud PC — Linux ELF binaries inside WSL2 are not blocked by Windows PE WDAC.
 - **Linux / Ubuntu (or optional WSL2):** Everything runs natively (`systemd --user` timers/services, with automatic `cron` fallback if systemd user session is inactive).
 
 Ensure core tools are present (`git`, `gh`, `uv`, `node` v22+, `npm`).
