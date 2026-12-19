@@ -2,9 +2,11 @@
 
 You are setting up a local personal executive assistant built on **Amplifier Constellation**, **Vigil for Amplifier Constellation**, **Amplifier Constellation Assistant Packs**, and (optionally) the **Slack Connector for Amplifier** on behalf of an everyday user.
 
-**Operating style:**
-- **Auto-detect everything you can** (OS, timezone, display name, email, installed tools) before asking the user anything. Never make the user type their timezone or file paths.
-- Do all installation, configuration, and verification work yourself — only pause when an interactive browser or Slack sign-in requires the user's click.
+**Operating style (Golf Score — low strokes win):**
+- Treat every user action (reading, clicking, typing, switching apps) as a stroke — **minimize strokes**.
+- **Auto-detect everything you can** (OS, timezone, display name, email, installed tools, available AI providers, and whether the user is local vs. remote) before asking the user anything. Never make the user type their timezone or file paths.
+- Collapse human choices into **at most ONE short message** (skip anything the user already told you in their first prompt!).
+- Do all installation, configuration, and verification work yourself — prefer headless APIs and (when authorized) browser automation via Amplifier Reach on the user's device, pausing only when an interactive sign-in or consent click genuinely requires the human.
 - Keep your messages plain, warm, and jargon-free.
 - Never commit or share the user's personal info, tokens, or memory back into any git repo.
 
@@ -24,16 +26,17 @@ Before messaging the user, inspect the machine to pre-fill defaults:
 
 ---
 
-## Step 2 — Ask the user ONE short, friendly message
+## Step 2 — Ask the user ONE short, friendly message (skip anything already specified)
 
-Show the defaults you already detected and ask only for what only the human can decide:
+Show the defaults you already detected and ask **once** only for what only the human can decide — do **not** create a second Q&A round later for the model provider:
 
 1. **Assistant name:** What would you like to name your assistant? (Any name they like.)
 2. **Confirm auto-detected details:** *"I detected **<Name>** (`<email>`) in **<Timezone>** on **<OS>** — let me know if any of that should change."*
-3. **Tools to connect (simple yes/no defaults):**
-   - **Microsoft 365 (WorkIQ)** — inbox, calendar, and Teams summaries (default: **yes**)
-   - **Slack** — private DM from phone/tablet/desktop + optional ambient channel participation (default: **yes**)
-   - **Optional extras** — Guarded Browser, GitHub, Azure DevOps, Azure read-only (default: **off** unless they ask)
+3. **Tools & model (simple yes/no defaults):**
+   - **Pack:** **Microsoft 365 (`packs/microsoft`)** for work (inbox, calendar, Teams via WorkIQ) or **Personal (`packs/personal-assistant`)** for non-work usage
+   - **Slack:** Private DM from phone/tablet/desktop (ask which workspace if they have more than one; default: **yes**)
+   - **Model provider:** Offer a sensible default from what's already configured on the machine (e.g., existing provider key or ChatGPT OAuth) so they only speak up if they want a different model
+   - **Optional extras:** Guarded Browser, GitHub (read-only repos), Azure DevOps, Azure read-only (default: **off** unless asked)
 
 Wait for their quick reply, then handle everything end-to-end.
 
@@ -48,7 +51,7 @@ Wait for their quick reply, then handle everything end-to-end.
   - **Microsoft 365 WorkIQ (`@microsoft/workiq`)** runs natively on Windows and silently inherits Windows Entra/WAM authentication from the user's signed-in work account.
   - **Slack Connector (`amplifier-acp-slack`)** runs natively on Windows.
   - **Always-on on Windows 365 Enterprise Cloud PC:** Enterprise Cloud PCs are designed to keep running after you disconnect RDP, so Vigil's per-user `AtLogOn` Scheduled Task, `workiq-mcp-bridge`, and Slack Connector continue running while your laptop is closed. Sign in once after a Cloud PC reboot so the per-user tasks start, verify your org does not enforce an idle-session logoff timer, and confirm the assistant responds from Slack after disconnecting.
-  - **Enterprise App Control (Intune / WDAC) note:** On locked-down corporate Windows 365 or Intune-managed PCs, Windows App Control for Business (WDAC) may hard-block unsigned `.exe` downloads (`"This app has been blocked by your system administrator"` on `AmplifierSetup-*.exe`, `agent-runtime.exe`, or `acp-slack-adapter.exe`). Until Windows releases are Authenticode-signed (e.g., via ESRP), run the Linux stack inside **WSL2** on that same always-on Windows 365 Cloud PC — Linux ELF binaries inside WSL2 are not blocked by Windows PE WDAC.
+  - **Enterprise App Control (Intune / WDAC) note:** On locked-down corporate Windows 365 or Intune-managed PCs, Windows App Control for Business (WDAC) may block unsigned `.exe` downloads (`"This app has been blocked by your system administrator"`). If you hit an App Control block, pause and work with your IT administrator for an approved, organization-authorized installation method or signed release.
 - **Linux / Ubuntu (or optional WSL2):** Everything runs natively (`systemd --user` timers/services, with automatic `cron` fallback if systemd user session is inactive).
 
 Ensure core tools are present (`git`, `gh`, `uv`, `node` v22+, `npm`).
@@ -88,12 +91,19 @@ Use `<slug>` = lowercase hyphenated form of the user's chosen assistant name.
 - **WorkIQ MCP Bridge:** `https://github.com/bkrabach/workiq-mcp-bridge`
 - **Slack Connector:** `https://github.com/microsoft/amplifier-acp-slack/releases`
 
-1. Check whether Vigil is installed (`~/.local/share/vigil/<slug>` on macOS/Linux, `%LOCALAPPDATA%\vigil\<slug>` on Windows).
-2. If not installed, clone `https://github.com/bkrabach/amplifier-constellation-vigil` and run:
-   - macOS / Linux: `./install.sh --name <slug> ...` *(Note: on older `install.sh` versions under macOS Bash 3.2, if `IDENTITIES[@]: unbound variable` occurs when no `--identity` flag is passed, run `<vigil_home>/venv/bin/vigil --home <vigil_home> init --name "<Assistant Name>" --owner-name "<Owner>" --os-user "$(id -un)" --timezone "<TZ>"` once and re-run `./install.sh`.)*
-   - Windows (PowerShell): `.\install.ps1 -Name "<Assistant Name>" ...`
-3. **Model provider auth (OAuth-first — avoid surprise PAT prompts):** Configure the Vigil engine (`vigil engine init`) using the user's preferred provider / OAuth login rather than asking them to manually mint fine-grained Copilot personal access tokens (unless they explicitly ask for PAT auth).
+1. **Install Agent Instance first** (check `<agent_instance_home>/config.json` — `~/.local/share/agent-instance/<slug>` on Linux, `~/Library/Application Support/AgentInstance/<slug>` on macOS, `%LOCALAPPDATA%\AgentInstance\<slug>` on Windows):
+   - If not yet installed, download the matching consumer bundle (`agent-instance-consumer-<arch>-<os>.zip` + `.sha256`) from `https://github.com/microsoft/amplifier-constellation-instance/releases`, verify its SHA-256 checksum, extract it, and run:
+     ```bash
+     ./agent-instance setup --home "<agent_instance_home>" --name "<Assistant Name>" --no-browser --skip-runtime
+     ```
+     *(Use `agent-instance.exe` on Windows.)* Confirm `<agent_instance_home>/config.json` and `<agent_instance_home>/workspace` exist and the instance service is running.
+2. **Install Vigil** (check `~/.local/share/vigil/<slug>` on macOS/Linux, `%LOCALAPPDATA%\vigil\<slug>` on Windows):
+   - If not installed, clone `https://github.com/bkrabach/amplifier-constellation-vigil` and run:
+     - macOS / Linux: `./install.sh --name "<Assistant Name>" --home "<vigil_home>" --owner-name "<Owner>" --timezone "<TZ>" --workspace "<agent_instance_home>/workspace" --profile personal-assistant` *(Note: on older `install.sh` versions under macOS Bash 3.2, if `IDENTITIES[@]: unbound variable` occurs when no `--identity` flag is passed, run `<vigil_home>/venv/bin/vigil --home <vigil_home> init --name "<Assistant Name>" --owner-name "<Owner>" --os-user "$(id -un)" --timezone "<TZ>"` once and re-run `./install.sh`.)*
+     - Windows (PowerShell): `.\install.ps1 -Name "<Assistant Name>" ...`
+3. **Model provider auth (OAuth-first — avoid surprise PAT prompts):** Configure the Vigil engine (`vigil engine init`) using the user's preferred provider / OAuth login rather than asking them to manually mint fine-grained Copilot personal access tokens (unless they explicitly ask for PAT auth). Start the Vigil service and verify `vigil --home <vigil_home> status` responds.
 4. Ensure `approval_policy` starts in `ask` mode with zero pre-approved write mutations.
+5. **Wire `Agent Instance → Vigil`:** Set Agent Instance's `backend` via `agent-instance config set --home "<agent_instance_home>" --file <cfg.json> --expected-revision <rev>` to launch `<vigil_home>/venv/bin/vigil` (or `venv\Scripts\vigil.exe` on Windows) with `args: ["acp", "--home", "<vigil_home>"]`, `working_directory: "${AGENT_HOME}/workspace"`, and `allowed_working_roots: ["${AGENT_HOME}/workspace"]`, with `setup_complete: true` and `enabled: true`.
 
 ---
 
@@ -117,34 +127,54 @@ agent-pack init \
   --yes
 ```
 
-- Swap `--pack packs/personal-assistant` if the user doesn't use Microsoft 365.
+- Swap `--pack packs/personal-assistant` (and `--no-workiq`) for personal / non-work usage without Microsoft 365.
+- **GitHub read-only integration:** Pass `--github --github-repo "<owner>/*"` (repeatable) so `agent-pack` writes and manages the `[github]` block in `vigil.toml` automatically (hand-edited `[github]` blocks are preserved untouched). After enabling or changing `[github]`, run `<vigil_bin> --home "<vigil_home>" engine apply`, restart the Vigil service, and verify with `<vigil_bin> --home "<vigil_home>" github --json`.
 - **Auto-managed `workiq-mcp-bridge`:** If no shared `workiq-mcp-bridge` is already running on `127.0.0.1:47910`, set `manage_service = true` under `[integrations.workiq_config]` in `local.toml` and run `agent-pack apply --instance <slug>`. `agent-pack` will pin `@microsoft/workiq` locally, sync `workiq-bridge-auth` into Vigil's secrets, and install the OS-native `workiq-mcp-bridge` service with `--account <owner_email>` automatically (no ephemeral `npx`).
 - If the user uses `nvm` for Node 22, record `[tools] node_bin = "<path-to-node-22>"` in `local.toml` so background services stay pinned to Node 22 across reboots.
+- **Live Agent Instance reconciliation:** When the Agent Instance daemon is running, `agent-pack apply` reconciles `instructions` and `tool_connections` via `agent-instance config set --expected-revision` (retrying once on revision conflict and skipping blind disk overwrites if the daemon rejects the update).
 - **MANDATORY PRE-FLIGHT CHECK (before touching Slack Connector!):**
   ```bash
   agent-pack verify --instance <slug>
   ```
-  Do **not** open Slack Connector until `config_files`, `vigil_daemon`, `vigil_acp`, and `mcp:workiq` (if enabled) are all `OK`. Fixing any red check here prevents `"The agent connection needs attention"` in Slack Connector.
+  Do **not** touch Slack Connector until `config_files`, `vigil_daemon`, `vigil_acp`, and `mcp:workiq` (if enabled) are all `OK`. Fixing any red check here prevents `"The agent connection needs attention"` in Slack Connector.
 
 ---
 
-## Step 7 — Turnkey Slack setup (optional — skip if user prefers Amplifier-only)
+## Step 7 — Turnkey Slack setup (headless-first, remote-safe; optional)
 
 Slack is **optional**. If the user does not use Slack, skip Step 7 — they can chat with their assistant directly inside Amplifier (and add Slack or another channel later).
 
 If the user **does** want Slack (phone, tablet, and web access):
 
-1. Download the latest native **Slack Connector for Amplifier** release matching their desktop OS (**macOS**, **Windows**, or **Linux**) from:
-   `https://github.com/microsoft/amplifier-acp-slack/releases`
-2. Extract and launch the connector app (new enrollments automatically enable start-on-login and automatic crash recovery; note `acp-slack-adapter native-start --request-id` requires a valid **UUID**, not an arbitrary label string).
-3. **Pre-configure the agent connection BEFORE handing the browser to the user:** Explicitly set the connector's `agent_command` (e.g. `<vigil_home>/venv/bin/vigil` with args `["--home", "<vigil_home>", "acp"]`) and `working_directory` (`<vigil_home>`), then run the connector's own connection test. Leaving these blank causes `"The agent connection needs attention"` when the user clicks Save.
-4. **CRITICAL — Use the authenticated setup URL, NEVER the bare dashboard URL:**
-   - First-time setup (`Create account`) **requires** the short-lived one-time `?setup=<token>` URL printed/generated by the Slack Connector app. Opening `http://127.0.0.1:<port>` without the setup token leaves **Create account** disabled or spinning indefinitely.
-   - Generate/capture a fresh authenticated setup URL right before asking the user to click it. If the user reports the code expired or **Create account** spins, immediately generate and open a fresh authenticated setup URL for them.
-   - Guide the user cleanly without assuming Slack expertise: choose a local connector password, then click **Copy command & open Slack**, paste the private `/slackauthticket` command in Slack, approve, and paste back the short confirmation code.
-   - **CRITICAL — Plain-text `/slackauthticket` paste tip:** If Slack says `/slackauthticket` is unrecognized when pasted from an agent chat or browser, it is almost always because **rich-text formatting broke Slack's slash-command detection**. Tell the user to **type `/slackauthticket ` manually** (or paste as plain text with `Cmd+Shift+V` / `Ctrl+Shift+V`) and then paste the ticket code. Only if `/slackauthticket` is genuinely unavailable on a brand-new Free Slack workspace, fall back to Slack's **Manual / Pre-filled App Manifest** flow (`api.slack.com/apps`): create the app from the connector's manifest, copy the **App-Level Token** (with `connections:write` scope) and **Bot User OAuth Token**, and save them into the connector for the user.
-   - Wait until `acp-slack-adapter api GET status` reports `runtime.state == "running"` and `slack_connection.state == "connected"`.
-5. **Channel participation (`mentions` vs `ambient`):** By default Slack Connector responds automatically in **1:1 DMs** without an `@mention`, while **channels** default to `"participation": "mentions"` (requires `@mention`). If the user wants their assistant to participate in channels without needing an `@mention`, set `"participation": "ambient"` via the connector's Settings page or `acp-slack-adapter api PUT config`.
+1. Download the latest native **Slack Connector for Amplifier** release matching the host OS (**macOS**, **Windows**, or **Linux**) from:
+   `https://github.com/microsoft/amplifier-acp-slack/releases` (verify its `.sha256` checksum).
+2. Create the private home headlessly with `acp-slack-adapter --home "<slack_home>" native-setup` (`acp-slack-adapter.exe` on Windows).
+3. **Pre-configure the agent connection BEFORE starting the connector:**
+   - **CRITICAL — Wire `Slack Connector → Agent Instance → Vigil` (not directly to Vigil):** Because `agent-pack apply` renders pack instructions into `<agent_instance_home>/config.json`, point Slack Connector's `acp.command` at `<agent_instance_home>/bin/agent-instance` (`agent-instance.exe` on Windows) with `acp.args = ["acp", "--home", "<agent_instance_home>"]` and `acp.cwd = "<agent_instance_home>/workspace"` (only point directly at `vigil acp` when running without Agent Instance).
+   - Apply via `acp-slack-adapter --home "<slack_home>" config set --offline --file <adapter.json>` and verify with `acp-slack-adapter --home "<slack_home>" probe` (`ok: true`) before starting.
+   - Start the service with `acp-slack-adapter --home "<slack_home>" native-start --request-id "<UUID>" --no-browser` (`--request-id` requires a valid **UUID**, not an arbitrary label string).
+   - Note: In native `local_http` mode, leave `context.enabled = false` unless a reachable HTTPS address is configured (`config set` rejects `context.enabled = true` on `local_http`).
+4. **CRITICAL — Prefer headless API setup over browser `127.0.0.1` links (especially for remote users!):**
+   - **Never assume the user is sitting at the host machine.** Sending `http://127.0.0.1:<port>/#setup=...` fails whenever the user accesses Amplifier over LAN/Tailscale, and unnecessarily asks them to invent a local connector password.
+   - **Secret hygiene:** Never pass Slack tokens or challenge codes on the command line (argv), never print long-lived tokens into chat transcripts or logs, and always write API request bodies to a private temporary file (`mktemp` with `umask 077` on macOS/Linux; `New-TemporaryFile` in a user-private directory on Windows PowerShell) that is deleted immediately in a `finally` block.
+   - **Headless Slack CLI flow (works locally AND remotely on macOS, Linux, and Windows PowerShell):**
+     1. Write `{"action":"authorize"}` to a private temp file and run:
+        ```bash
+        acp-slack-adapter --home "<slack_home>" api POST setup/slack --body-file "<temp-file>"
+        ```
+        This returns a `/slackauthticket <ticket>` command.
+     2. Only with the user's explicit authorization for browser interaction (e.g., Amplifier Reach on the user's device), drive Slack authorization directly; otherwise hand the user **only** the `/slackauthticket` command and ask for the one-time confirmation code. *(Plain-text paste tip: if Slack rejects `/slackauthticket`, paste as plain text with `Cmd+Shift+V` / `Ctrl+Shift+V` or type `/slackauthticket ` manually.)*
+     3. Write `{"action":"confirm","challenge":"<code>"}` to a private temp file and POST to `setup/slack`, then POST `{"action":"connect","team_id":"<T...>"}` (deleting each temp file immediately).
+   - **Free Slack workspace fallback (`apps.hosted.exchangeAuthTicket`):** On **Free** Slack workspaces, Slack's CLI token exchange (`apps.hosted.exchangeAuthTicket`) can return `"No token returned"` even after clicking Confirm in Slack. When that happens (or when `/slackauthticket` is unavailable), use the **App Manifest** flow at `https://api.slack.com/apps` with the exact manifest from `acp-slack-adapter --home "<slack_home>" api GET manifest`: create the app in the target workspace, generate an **App-Level Token** with `connections:write`, and install to the workspace for the **Bot User OAuth Token**. To keep long-lived tokens out of chat transcripts, either let the user enter them directly into the connector's local setup UI, write them via an authorized browser automation session directly to a private temp file, or have the user place them into a local private file and pass its path to `api POST credentials/slack` (`{"app_token":"...","bot_token":"...","app_id":"..."}`), followed by `api POST setup/complete` and `api POST lifecycle` (`{"action":"start"}`), deleting the temp file immediately afterward.
+   - **Browser dashboard fallback (local user only):** Only if the user explicitly wants the web UI on the local host, capture the fresh one-time `#setup=<token>` URL from the connector's startup output (never a bare `http://127.0.0.1:<port>` URL).
+   - Wait until `acp-slack-adapter --home "<slack_home>" api GET status` reports `runtime.state == "running"` and `state.slack_connection.state == "connected"`.
+5. **Link the owner's Slack identity in Vigil (unlocks private DMs & private GitHub repos):**
+   - Edit the **existing** `identities = [...]` array under `[owner]` in `<vigil_home>/vigil.toml` (do not add a duplicate `identities` key) using TOML inline-table syntax:
+     ```toml
+     identities = [{ surface = "slack:<TEAM_ID>", handle = "<USER_ID>" }]
+     ```
+   - Restart Vigil and confirm `vigil --home "<vigil_home>" people` lists `slack:<TEAM_ID>:<USER_ID>` under the owner.
+6. **Channel participation (`mentions` vs `ambient`):** By default Slack Connector responds automatically in **1:1 DMs** without an `@mention`, while **channels** default to `"participation": "mentions"` (requires `@mention`). If the user wants their assistant to participate in channels without needing an `@mention`, set `"participation": "ambient"` via the connector's Settings page or `acp-slack-adapter api PUT config`.
 
 ---
 
