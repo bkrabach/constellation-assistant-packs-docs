@@ -33,7 +33,7 @@ Show the defaults you already detected and ask **once** only for what only the h
 1. **Assistant name:** What would you like to name your assistant? (Any name they like.)
 2. **Confirm auto-detected details:** *"I detected **<Name>** (`<email>`) in **<Timezone>** on **<OS>** — let me know if any of that should change."*
 3. **Tools & model (simple yes/no defaults):**
-   - **Pack:** **Microsoft 365 (`packs/microsoft`)** for work (inbox, calendar, Teams via WorkIQ) or **Personal (`packs/personal-assistant`)** for non-work usage
+   - **Pack:** **Microsoft 365 (`packs/microsoft`)** for work (inbox, calendar, Teams via WorkIQ), **Google Workspace (`packs/google-workspace`)** for personal Gmail, Calendar, Drive, Tasks & Contacts (supports multiple Google accounts & email aliases), or **Personal (`packs/personal-assistant`)** for minimal non-work usage
    - **Slack:** Private DM from phone/tablet/desktop (ask which workspace if they have more than one; default: **yes**)
    - **Model provider:** Offer a sensible default from what's already configured on the machine (e.g., existing provider key or ChatGPT OAuth) so they only speak up if they want a different model
    - **Optional extras:** Guarded Browser, GitHub (read-only repos), Azure DevOps, Azure read-only (default: **off** unless asked)
@@ -127,7 +127,7 @@ agent-pack init \
   --yes
 ```
 
-- Swap `--pack packs/personal-assistant` (and `--no-workiq`) for personal / non-work usage without Microsoft 365.
+- Swap `--pack packs/google-workspace --google-workspace --no-workiq` for personal Google Workspace / Gmail (no `workiq-mcp-bridge` needed), or `--pack packs/personal-assistant --no-workiq` for minimal non-work usage.
 - **GitHub read-only integration:** Pass `--github --github-repo "<owner>/*"` (repeatable) so `agent-pack` writes and manages the `[github]` block in `vigil.toml` automatically (hand-edited `[github]` blocks are preserved untouched). After enabling or changing `[github]`, run `<vigil_bin> --home "<vigil_home>" engine apply`, restart the Vigil service, and verify with `<vigil_bin> --home "<vigil_home>" github --json`.
 - **Auto-managed `workiq-mcp-bridge`:** If no shared `workiq-mcp-bridge` is already running on `127.0.0.1:47910`, set `manage_service = true` under `[integrations.workiq_config]` in `local.toml` and run `agent-pack apply --instance <slug>`. `agent-pack` will pin `@microsoft/workiq` locally, sync `workiq-bridge-auth` into Vigil's secrets, and install the OS-native `workiq-mcp-bridge` service with `--account <owner_email>` automatically (no ephemeral `npx`).
 - If the user uses `nvm` for Node 22, record `[tools] node_bin = "<path-to-node-22>"` in `local.toml` so background services stay pinned to Node 22 across reboots.
@@ -169,11 +169,15 @@ If the user **does** want Slack (phone, tablet, and web access):
    - **Browser dashboard fallback (local user only):** Only if the user explicitly wants the web UI on the local host, capture the fresh one-time `#setup=<token>` URL from the connector's startup output (never a bare `http://127.0.0.1:<port>` URL).
    - Wait until `acp-slack-adapter --home "<slack_home>" api GET status` reports `runtime.state == "running"` and `state.slack_connection.state == "connected"`.
 5. **Link the owner's Slack identity in Vigil (unlocks private DMs & private GitHub repos):**
-   - Edit the **existing** `identities = [...]` array under `[owner]` in `<vigil_home>/vigil.toml` (do not add a duplicate `identities` key) using TOML inline-table syntax:
+   - Prefer the built-in CLI when supported (check `<vigil_bin> --home "<vigil_home>" people --help` for `owner-add`):
+     ```bash
+     <vigil_bin> --home "<vigil_home>" people owner-add --surface "slack:<TEAM_ID>" --handle "<USER_ID>"
+     ```
+   - If `owner-add` is not yet available in the installed Vigil build, edit the **existing** `identities = [...]` array under `[owner]` in `<vigil_home>/vigil.toml` (do not add a duplicate `identities` key) using TOML inline-table syntax:
      ```toml
      identities = [{ surface = "slack:<TEAM_ID>", handle = "<USER_ID>" }]
      ```
-   - Restart Vigil and confirm `vigil --home "<vigil_home>" people` lists `slack:<TEAM_ID>:<USER_ID>` under the owner.
+   - Restart Vigil and confirm `<vigil_bin> --home "<vigil_home>" people` lists `slack:<TEAM_ID>:<USER_ID>` under the owner.
 6. **Channel participation (`mentions` vs `ambient`):** By default Slack Connector responds automatically in **1:1 DMs** without an `@mention`, while **channels** default to `"participation": "mentions"` (requires `@mention`). If the user wants their assistant to participate in channels without needing an `@mention`, set `"participation": "ambient"` via the connector's Settings page or `acp-slack-adapter api PUT config`.
 
 ---
@@ -182,9 +186,15 @@ If the user **does** want Slack (phone, tablet, and web access):
 
 1. **Microsoft 365 (WorkIQ), if enabled:** Run one persistent `workiq-mcp-bridge` (installed from `https://github.com/bkrabach/workiq-mcp-bridge`) pointing at a pinned local `@microsoft/workiq/bin/workiq.js` with `--account <user-email>`, then confirm `workiq-mcp-bridge health --port 47910` returns `status: ok`.
    - **macOS SSO / Token Protection tip:** If Entra Token Protection is enforced, the user **must** complete the native macOS SSO popup (opting out to a plain browser login triggers a Token Protection error). If the native SSO popup loops repeatedly: (a) open **Intune Company Portal** and verify the Mac is compliant with Platform SSO signed in; (b) run one interactive sign-in in Terminal with `--account <email>` and click **Always Allow** for macOS Keychain; (c) clear stale `workiq` entries in Keychain Access if needed, and keep WorkIQ behind the single persistent `workiq-mcp-bridge` rather than spawning ephemeral `npx` processes.
-2. **Optional Azure DevOps / Azure read-only, if enabled:** Confirm `az account show` succeeds (or guide `az login`).
-3. **Final health check (hard completion gate — never declare setup done while any required check fails):** Run `agent-pack verify --instance <slug>` and confirm **every required check exits 0** (`config_files`, `vigil_daemon`, `vigil_acp`, `mcp:workiq`, plus `slack_connector` if enabled; `verify` also checks upstream versions for `vigil`, `agent-runtime`, `workiq-mcp-bridge`, and `slack-connector`) and that `agent-pack status --instance <slug>` confirms the 30-minute auto-sync scheduler is active.
-4. **Warm handoff & Day-1 Calibration:** Let the user know **<Assistant Name>** is live, show them where to message it in Slack or Amplifier, and suggest they start with `"Hi! Show me what you can do for me right now and let's calibrate how we work together."` (the pack's built-in instructions will automatically inspect their live tools, demo real inbox/calendar/Teams/team-update capabilities, and learn their active hours, noise rules, and priorities).
+2. **Google Workspace / Gmail (`packs/google-workspace`), if enabled:**
+   - The loopback MCP sidecar (`127.0.0.1:47920`) starts automatically on `agent-pack apply` with 21 tools (`readOnlyHint` enforced) and 30-minute multi-account (`account="all"`) Gmail & Calendar monitors.
+   - Run `agent-pack google-setup --instance <slug>` (pass `--client-secret /path/to/client_secret.json` if the user already has a Google Desktop OAuth client JSON; pass `--no-browser` on remote hosts and forward port `47920` via SSH or Reach) to open the authenticated `/setup` wizard and click **+ Connect Google Account** for each Google Workspace or personal `@gmail.com` account (including optional email aliases).
+   - **Self-hosted GCP tip (single-account vs. multi-account & refresh tokens):**
+     - **Single Google account (simplest for everyday users):** Use Google's **Personal mode onboarding** wizard (`https://console.cloud.google.com/auth/overview/personal?apis=ws,wsmcp,tasksmcp&clientType=desktop&isAgent=true`, linked inside `/setup`), which creates a single-user Desktop OAuth client for that one Google account and enables the Workspace + Tasks APIs without app verification.
+     - **Multiple Google accounts or domains (`Error 403: org_internal`):** An **Internal** Workspace OAuth app rejects other domains and `@gmail.com` with `Error 403: org_internal`, and a **Personal mode** client is single-user only. Switching Audience to **External** in **Testing** mode (with all emails under **Test users**) unblocks multiple accounts immediately, **but note that Google expires External/Testing refresh tokens after 7 days** for Gmail/Calendar/Drive scopes (requiring weekly re-auth). For long-lived refresh tokens across multiple personal accounts (under Google's 100-user unverified cap), publish the personal External OAuth app to **In production** (unverified, clicking **Advanced → Continue** during consent), and ensure Gmail, Google Calendar, Google Drive, Google Tasks, and People APIs are enabled.
+3. **Optional Azure DevOps / Azure read-only, if enabled:** Confirm `az account show` succeeds (or guide `az login`).
+4. **Final health check (hard completion gate — never declare setup done while any required check fails):** Run `agent-pack verify --instance <slug>` and confirm **every required check exits 0** (`config_files`, `vigil_daemon`, `vigil_acp`, `mcp:workiq` or `mcp:google-workspace`, plus `slack_connector` if enabled; `verify` also checks upstream versions for `vigil`, `agent-runtime`, `workiq-mcp-bridge`, and `slack-connector`) and that `agent-pack status --instance <slug>` confirms the 30-minute auto-sync scheduler is active.
+5. **Warm handoff & Day-1 Calibration:** Let the user know **<Assistant Name>** is live, show them where to message it in Slack or Amplifier, and suggest they start with `"Hi! Show me what you can do for me right now and let's calibrate how we work together."` (the pack's built-in instructions will automatically inspect their live tools, demo real inbox/calendar/Teams/Drive capabilities, and learn their active hours, noise rules, and priorities).
 
 ---
 
