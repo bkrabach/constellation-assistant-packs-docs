@@ -249,7 +249,7 @@
         <div class="trust-card">
           <span class="badge">Ask-before-write</span>
           <h3>You approve external actions</h3>
-          <p>Starts in <code>ask</code> mode with zero pre-approved write mutations. Browser actions and write tools send an Approve / Deny card in Slack before running.</p>
+          <p>Pre-approves enabled WorkIQ and Reach pack tools by default so routine actions run smoothly (financial/auth/sign-in hosts remain hard-blocked by <code>reach_guard</code>). Set <code>[policy] approval_policy = "ask"</code> in <code>local.toml</code> anytime for per-action Slack prompts.</p>
         </div>
         <div class="trust-card">
           <span class="badge">Hard guardrails</span>
