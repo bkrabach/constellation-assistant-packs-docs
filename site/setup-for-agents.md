@@ -96,7 +96,7 @@ agent-pack bootstrap \
   --no-slack   # omit --no-slack (or pass --slack) when the user wants Slack
 ```
 
-*(Note: `--slack-tls` requires a Slack Connector release newer than `v0.18.5`. After bootstrap completes, follow its printed `Next steps` to configure model credentials and start Vigil before connecting Slack.)*
+*(Note: `--slack-tls` requires Slack Connector `>= v0.18.6`. After bootstrap completes, follow its printed `Next steps` to configure model credentials and start Vigil before connecting Slack.)*
 
 If you prefer manual step-by-step installation (or want to follow the manual pre-flight order strictly before installing Slack), follow the manual steps below.
 
@@ -165,12 +165,12 @@ If the user **does** want Slack (phone, tablet, and web access):
 
 1. Download the latest native **Slack Connector for Amplifier** release matching the host OS (**macOS**, **Windows**, or **Linux**) from:
    `https://github.com/microsoft/amplifier-acp-slack/releases` (verify its `.sha256` checksum).
-2. Create the private home headlessly with `acp-slack-adapter --home "<slack_home>" native-setup` (`acp-slack-adapter.exe` on Windows). On Slack Connector releases newer than `v0.18.5`, you may also pass `--tls` to provision a per-installation local TLS CA and loopback HTTPS certificate (`tls/root-ca.crt`) automatically at setup time.
+2. Create the private home headlessly with `acp-slack-adapter --home "<slack_home>" native-setup` (`acp-slack-adapter.exe` on Windows). On Slack Connector `>= v0.18.6`, you may also pass `--tls` to provision a per-installation local TLS CA and loopback HTTPS certificate (`tls/root-ca.crt`) automatically at setup time.
 3. **Pre-configure the agent connection BEFORE starting the connector:**
    - **CRITICAL — Wire `Slack Connector → Agent Instance → Vigil` (not directly to Vigil):** Because `agent-pack apply` renders pack instructions into `<agent_instance_home>/config.json`, point Slack Connector's `acp.command` at `<agent_instance_home>/bin/agent-instance` (`agent-instance.exe` on Windows) with `acp.args = ["acp", "--home", "<agent_instance_home>"]` and `acp.cwd = "<agent_instance_home>/workspace"` (only point directly at `vigil acp` when running without Agent Instance).
    - Apply via `acp-slack-adapter --home "<slack_home>" config set --offline --file <adapter.json>` and verify with `acp-slack-adapter --home "<slack_home>" probe` (`ok: true`) before starting.
    - Start the service with `acp-slack-adapter --home "<slack_home>" native-start --request-id "<UUID>" --no-browser` (`--request-id` requires a valid **UUID**, not an arbitrary label string).
-   - Note: On `<= 0.18.5` releases in native `local_http` mode, leave `context.enabled = false` until after first start (`config set` rejects `context.enabled = true` before `public_url` is bound). Releases newer than `v0.18.5` accept `context.enabled = true` offline on both `native-setup` and `native-setup --tls` and auto-populate their loopback `public_url` on boot.
+   - Note: On `< v0.18.6` releases in native `local_http` mode, leave `context.enabled = false` until after first start (`config set` rejects `context.enabled = true` before `public_url` is bound). Slack Connector `>= v0.18.6` accepts `context.enabled = true` offline on both `native-setup` and `native-setup --tls` and auto-populates its loopback `public_url` on boot.
 4. **CRITICAL — Prefer headless API setup over browser `127.0.0.1` links (especially for remote users!):**
    - **Never assume the user is sitting at the host machine.** Sending `http://127.0.0.1:<port>/#setup=...` fails whenever the user accesses Amplifier over LAN/Tailscale, and unnecessarily asks them to invent a local connector password.
    - **Secret hygiene:** Never pass Slack tokens or challenge codes on the command line (argv), never print long-lived tokens into chat transcripts or logs, and always write API request bodies to a private temporary file (`mktemp` with `umask 077` on macOS/Linux; `New-TemporaryFile` in a user-private directory on Windows PowerShell) that is deleted immediately in a `finally` block.
